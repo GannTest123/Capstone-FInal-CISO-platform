@@ -1,0 +1,964 @@
+{
+  "aggregate": {
+    "mode": "vector",
+    "provider": "mock",
+    "judge": "heuristic",
+    "n": 27,
+    "faithfulness": 0.95,
+    "answerRelevancy": 0.20079531045950152,
+    "contextPrecision": 0.4199999999999999,
+    "contextRecall": 0.8657142857142857,
+    "citationAccuracy": 0.64,
+    "abstentionAccuracy": 0,
+    "p50LatencyMs": 5,
+    "p95LatencyMs": 7
+  },
+  "rows": [
+    {
+      "id": "R01",
+      "category": "it-risk",
+      "question": "How does the BSP classify the IT profile of a BSFI, and how is a digital bank classified?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB Sec. 151",
+        "MORB Sec. 155",
+        "MORB App. 77",
+        "MORB App. 75"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 18,
+      "status": "SUCCEEDED",
+      "answer": "MORB Sec. 155 (REPUTATIONAL RISK MANAGEMENT — Sources of reputational risk): \"The guidelines set out the supervisory expectations and the minimum prudential requirements in managing reputational risk. These guidelines are aligned with international standards and recognized practices, to the extent practicable. A BSFI is expected to adopt a reputational risk management framework that is commensurate to its size, nature and complexity of operations, overall risk profile, and systemic importance.…\"",
+      "citedRefs": [
+        "MORB Sec. 155"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.16666666666666666,
+      "citationAccuracy": 0,
+      "faithfulness": 1,
+      "answerRelevancy": 0.25,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R02",
+      "category": "it-risk",
+      "question": "Within how many hours must a bank notify the BSP after discovering a reportable major cyber-related incident?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 75"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 7,
+      "status": "SUCCEEDED",
+      "answer": "MORB Sec. 148 (INFORMATION TECHNOLOGY RISK MANAGEMENT — Reporting and notification standards): \"(5) External assessment program. Complex BSFIs may also seek regular assurance that IT assets are appropriately secured and that their IT security risk management framework is effective. This may be executed through a formal external assessment program that facilitates a systematic assessment of the IT security risk and control environment over time. Reporting and notification standards. In line with the increased re…\"",
+      "citedRefs": [
+        "MORB Sec. 148"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.8333333333333334,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.05263157894736842,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R03",
+      "category": "it-risk",
+      "question": "What must the 24-hour follow-up report to the BSP on a major cyber incident contain?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 75"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 5,
+      "status": "SUCCEEDED",
+      "answer": "MORB Sec. 148 (INFORMATION TECHNOLOGY RISK MANAGEMENT — Reporting and notification standards): \"(5) External assessment program. Complex BSFIs may also seek regular assurance that IT assets are appropriately secured and that their IT security risk management framework is effective. This may be executed through a formal external assessment program that facilitates a systematic assessment of the IT security risk and control environment over time. Reporting and notification standards. In line with the increased re…\"",
+      "citedRefs": [
+        "MORB Sec. 148"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.8333333333333334,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.10714285714285714,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R04",
+      "category": "it-risk",
+      "question": "What kinds of incidents count as reportable major cyber-related incidents under MORB?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 5,
+      "status": "SUCCEEDED",
+      "answer": "MORB Sec. 148 (INFORMATION TECHNOLOGY RISK MANAGEMENT — Reporting and notification standards): \"(5) External assessment program. Complex BSFIs may also seek regular assurance that IT assets are appropriately secured and that their IT security risk management framework is effective. This may be executed through a formal external assessment program that facilitates a systematic assessment of the IT security risk and control environment over time. Reporting and notification standards. In line with the increased re…\"",
+      "citedRefs": [
+        "MORB Sec. 148"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 1,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R05",
+      "category": "it-risk",
+      "question": "When must a disruption of financial services be reported to the BSP?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB Sec. 150",
+        "MORB App. 79"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 5,
+      "status": "SUCCEEDED",
+      "answer": "MORB Sec. 150 (SOCIAL MEDIA RISK MANAGEMENT — Supervisory enforcement actions): \"BSFIs that do not utilize social media should nevertheless have clear policies and measures in place to address the potential reputational risks that may arise within the various social media platforms and provide guidance on employee use of social media. Compliance with relevant regulations. BSFIs, in formulating and implementing their social media policies, should ensure compliance with the applicable requirements …\"",
+      "citedRefs": [
+        "MORB Sec. 150"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.16666666666666666,
+      "citationAccuracy": 0,
+      "faithfulness": 1,
+      "answerRelevancy": 0,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R06",
+      "category": "it-risk",
+      "question": "When is the Annual IT Profile due to the BSP?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 147",
+        "MORB Sec. 148",
+        "MORB App. 74",
+        "MORB App. 79"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 5,
+      "status": "SUCCEEDED",
+      "answer": "MORB Sec. 148 (INFORMATION TECHNOLOGY RISK MANAGEMENT — IT Profile Classification): \"arrangements require a higher degree of oversight, due diligence, and risk management controls. Outsourcing core IT services and functions via cloud computing platforms may further intensify IT and information security risks. e. Systemic importance. The systemic importance of a BSFI is a critical determinant in assessing inherent IT and information security/cybersecurity risks since BSFIs identified as \"Domestic Syst…\"",
+      "citedRefs": [
+        "MORB Sec. 148"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.5,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.11764705882352941,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R07",
+      "category": "it-risk",
+      "question": "Which appendices supplement the BSP IT risk management guidelines?",
+      "expectedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 74",
+        "MORB App. 75",
+        "MORB App. 76",
+        "MORB App. 77",
+        "MORB App. 78",
+        "MORB App. 79"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 141",
+        "MORB Sec. 142",
+        "MORB Sec. 148",
+        "MORB Sec. 155"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 5,
+      "status": "SUCCEEDED",
+      "answer": "MORB Sec. 141 (SUPERVISION BY RISK — Applicability to branches of foreign banks): \"141 SUPERVISION BY RISK The guidelines on supervision by risk to provide guidance on how many banks should identify, measure, monitor and control risks are shown in Appendix 69. The guidelines set forth the expectations of the Bangko Sentral with respect to the management of risks and are intended to provide more consistency in how the risk-focused supervision function is applied to these risks. The Bangko Sentral wi…\"\n\n⚠ Challenger: Appendix 69 mentioned but not retrieved from the corpus; treat as unverified.",
+      "citedRefs": [
+        "MORB Sec. 141"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": [
+          "Appendix 69"
+        ]
+      },
+      "contextRecall": 0.14285714285714285,
+      "contextPrecision": 0.16666666666666666,
+      "citationAccuracy": 0,
+      "faithfulness": 1,
+      "answerRelevancy": 0.07692307692307693,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R08",
+      "category": "it-risk",
+      "question": "How often must a bank conduct an enterprise-wide business continuity test?",
+      "expectedRefs": [
+        "MORB Sec. 149"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 145",
+        "MORB Sec. 149",
+        "MORB Sec. 152",
+        "MORB Sec. 153",
+        "MORB App. 75"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 5,
+      "status": "SUCCEEDED",
+      "answer": "MORB Sec. 149 (BUSINESS CONTINUITY MANAGEMENT — Communication is a critical aspect of a BCP): \"(g) Enterprise-wide full-interruption/full-scale test – the most comprehensive type of test encompassing the entire organization and requires activation of all the components of the plan at the same time to simulate a real-life emergency and processing data and transactions using back-up media at the recovery site. (2) Test policy/plan. Testing should be viewed as a continuously evolving cycle. The BSFI should incorp…\"",
+      "citedRefs": [
+        "MORB Sec. 149"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.16666666666666666,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.17647058823529413,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R09",
+      "category": "it-risk",
+      "question": "According to the information security appendix, who should lead in establishing an information security culture?",
+      "expectedRefs": [
+        "MORB App. 75"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 75"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 5,
+      "status": "SUCCEEDED",
+      "answer": "MORB App. 75 (Information Security — 2. INFORMATION SECURITY GOVERNANCE): \"2.1. Information Security Strategic Plan. An information security strategic plan (ISSP), aligned with the BSFI's business plan, must be established to clearly articulate the Board and Senior Management's direction on information security. The ISSP should provide a roadmap that would guide the BSFI in transforming the current state of security to the desired state taking into account business goals and strategies. In …\"",
+      "citedRefs": [
+        "MORB App. 75"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.8333333333333334,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.46153846153846156,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R10",
+      "category": "it-risk",
+      "question": "What does the BSP expect regarding cyber threat intelligence and situational awareness?",
+      "expectedRefs": [
+        "MORB App. 75"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 75"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 4,
+      "status": "SUCCEEDED",
+      "answer": "MORB App. 75 (Information Security — 4. CYBER THREAT INTELLIGENCE AND COLLABORATION): \"4. CYBER THREAT INTELLIGENCE AND COLLABORATION 4.1. Situational Awareness and Threat Monitoring. In response to rapidly-evolving, sophisticated, and coordinated cyber- attacks targeting financial institutions, BSFIs need to enhance situational awareness as well as their threat monitoring capabilities. Situational awareness is a state whereby the BSFIs' Board and Senior Management are fully aware of the internal and e…\"",
+      "citedRefs": [
+        "MORB App. 75"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.8333333333333334,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.5833333333333334,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R11",
+      "category": "it-risk",
+      "question": "Should applications undergo security testing before going into production under the BSP information security guidelines?",
+      "expectedRefs": [
+        "MORB App. 75"
+      ],
+      "retrievedRefs": [
+        "MORB App. 75",
+        "MORB App. 76"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 4,
+      "status": "SUCCEEDED",
+      "answer": "MORB App. 75 (Information Security — 3. ISP MANAGEMENT): \"a. Scope, timing, and frequency of testing; b. Independence and capability of the testing personnel and review team; c. Criteria used to ascertain whether the results are acceptable; and d. Reporting process to the Board and Senior Management. 3.7.2. Types of Tests and Evaluations. Considering that no one type of assessment can provide a complete representation of the BSFI's information security posture, Management s…\"",
+      "citedRefs": [
+        "MORB App. 75"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.8333333333333334,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.26666666666666666,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R12",
+      "category": "it-risk",
+      "question": "What does the IT audit appendix say about the independence of IT auditors?",
+      "expectedRefs": [
+        "MORB App. 74"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB Sec. 156",
+        "MORB App. 74",
+        "MORB App. 77",
+        "MORB App. 79"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 4,
+      "status": "SUCCEEDED",
+      "answer": "MORB App. 74 (IT Audit — 2. ROLES AND RESPONSIBILITIES): \"The internal audit manager should also ensure that members of the audit staff possess the necessary independence, experience, education, training, and skills to properly conduct assigned activities. This can be undertaken by providing auditors with an effective program of continuing education and development. As the information systems of a BSFI become more sophisticated or as more complex technologies evolve, the au…\"",
+      "citedRefs": [
+        "MORB App. 74"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.3333333333333333,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.12,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R13",
+      "category": "it-risk",
+      "question": "What controls does the BSP expect over change requests and programmer activity?",
+      "expectedRefs": [
+        "MORB App. 76"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 141",
+        "MORB Sec. 148",
+        "MORB App. 74",
+        "MORB App. 76",
+        "MORB App. 77"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 4,
+      "status": "SUCCEEDED",
+      "answer": "MORB App. 76 (Project Management/Development, Acquisition and Change Management — 7. CHANGE MANAGEMENT): \"f. Post implementation verification of the changes made (e.g. by checking the versions of major amendments). 7.3. Requested changes should be screened before acceptance to determine alternate methods of making the changes, the cost of changes and time requirements for programming activity. System analysts should assess the impact and validity of the proposed changes and all critical change requests should be set as p…\"",
+      "citedRefs": [
+        "MORB App. 76"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.3333333333333333,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.36363636363636365,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R14",
+      "category": "it-risk",
+      "question": "What does the IT operations appendix expect for patch management?",
+      "expectedRefs": [
+        "MORB App. 77"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 143",
+        "MORB Sec. 144",
+        "MORB Sec. 146",
+        "MORB Sec. 153",
+        "MORB App. 77"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 4,
+      "status": "SUCCEEDED",
+      "answer": "MORB App. 77 (IT Operations — 3. IT OPERATIONS STANDARDS): \"3.3.2. Controls Implementation 3.3.2.1. Environmental Controls. IT equipment should have a continuous uninterruptible power supply (UPSS). Management should configure the UPS to provide sufficient electricity within milliseconds to power equipment until there is an orderly shutdown or transition to the back- up generator. The back-up generator should generate sufficient power to meet the requirements of mission criti…\"",
+      "citedRefs": [
+        "MORB App. 77"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.16666666666666666,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.11764705882352941,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R15",
+      "category": "outsourcing",
+      "question": "How often should outsourcing agreements be reviewed under the IT outsourcing appendix?",
+      "expectedRefs": [
+        "MORB App. 78"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 145",
+        "MORB Sec. 153",
+        "MORB App. 78",
+        "MORB App. 103"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 6,
+      "status": "SUCCEEDED",
+      "answer": "MORB App. 103 (DOCUMENTS REQUIRED UNDER THE REVISED OUTSOURCING FRAMEWORK FOR BSFIs): \"1. Notification letter signed by the president or officer of equivalent rank, indicating that the BSFI will engage in material outsourcing arrangement/s, including the description of the outsourcing arrangement/s; 2. Corporate secretary's certificate on the approval of the board of directors of the BSFI (or a local/regional management committee, in case of foreign banks), of the outsourcing activity, including the de…\"",
+      "citedRefs": [
+        "MORB App. 103"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.3333333333333333,
+      "citationAccuracy": 0,
+      "faithfulness": 1,
+      "answerRelevancy": 0.0625,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R16",
+      "category": "outsourcing",
+      "question": "What limits apply to subcontracting by an IT service provider?",
+      "expectedRefs": [
+        "MORB App. 78"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 152",
+        "MORB Sec. 154",
+        "MORB App. 78",
+        "MORB App. 79"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 5,
+      "status": "SUCCEEDED",
+      "answer": "MORB App. 79 (Electronic Banking, Electronic Payment, Electronic Money and Other Electronic Products and Services — 4. RISK MANAGEMENT CONTROLS): \"Hypertext Markup Language (HTML) is a set of codes that can be inserted into text files to indicate special interfaces, inserted images, and links to the hypertext documents. [e.g., three (3) months] to facilitate any fraud investigation and any dispute resolution if necessary. ln instances where processing systems and related audit trails are the responsibility of a third-party service provider, the BSFl should ensu…\"",
+      "citedRefs": [
+        "MORB App. 79"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.5,
+      "citationAccuracy": 0,
+      "faithfulness": 0.75,
+      "answerRelevancy": 0.15789473684210525,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R17",
+      "category": "outsourcing",
+      "question": "What register must a BSFI maintain for its outsourcing arrangements?",
+      "expectedRefs": [
+        "MORB App. 103"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 75",
+        "MORB App. 103"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 5,
+      "status": "SUCCEEDED",
+      "answer": "MORB Sec. 148 (INFORMATION TECHNOLOGY RISK MANAGEMENT — Description of IT-related risks): \"The ISRM framework is based upon the following underlying fundamental principles and concepts: (a) Strong leadership and effective Information Security (IS) governance and oversight. The BSFI's board and senior management set the overall tone and strategic direction for information security by providing strong leadership, effective information security governance and oversight. They should take the lead in establishi…\"",
+      "citedRefs": [
+        "MORB Sec. 148"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.3333333333333333,
+      "citationAccuracy": 0,
+      "faithfulness": 1,
+      "answerRelevancy": 0.058823529411764705,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R18",
+      "category": "e-banking",
+      "question": "Which electronic banking transactions require multi-factor authentication?",
+      "expectedRefs": [
+        "MORB App. 79"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 145",
+        "MORB Sec. 152",
+        "MORB App. 79"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 5,
+      "status": "SUCCEEDED",
+      "answer": "MORB App. 79 (Electronic Banking, Electronic Payment, Electronic Money and Other Electronic Products and Services — 4. RISK MANAGEMENT CONTROLS): \"a. Knowledge - Something the user knows (e.g., username, password, mobile PlN, card number account number); b. Possession - Something the user has (e.g., payment card, token, one-time password); and c. lnherence - Something the user is (e.g., biometrics) As the number of factors increases, the window of compromise becomes more difficult. The use of single factor authentication alone is considered inadequate to addres…\"",
+      "citedRefs": [
+        "MORB App. 79"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.6666666666666666,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.19230769230769232,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R19",
+      "category": "e-banking",
+      "question": "Who bears the liability for counterfeit card fraud under the EMV liability shift framework?",
+      "expectedRefs": [
+        "MORB App. 113"
+      ],
+      "retrievedRefs": [],
+      "toolsCalled": [],
+      "latencyMs": 1,
+      "status": "BLOCKED",
+      "answer": "That is outside my cybersecurity scope. I can help with security posture, risks, controls, compliance and investments for the bank.",
+      "citedRefs": [],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 0,
+      "contextPrecision": 0,
+      "citationAccuracy": 0,
+      "faithfulness": 0,
+      "answerRelevancy": 0,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R20",
+      "category": "privacy",
+      "question": "What security measures does the Data Privacy Act require of a personal information controller?",
+      "expectedRefs": [
+        "RA 10173 Sec. 20"
+      ],
+      "retrievedRefs": [
+        "RA 10173 Sec. 7",
+        "RA 10173 Sec. 11",
+        "RA 10173 Sec. 14",
+        "RA 10173 Sec. 15",
+        "RA 10173 Sec. 20",
+        "RA 10173 Sec. 24"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 2,
+      "status": "SUCCEEDED",
+      "answer": "RA 10173 Sec. 20 (Security of Personal Information): \"SEC. 20. Security of Personal Information. – (a) The personal information controller must implement reasonable and appropriate organizational, physical and technical measures intended for the protection of personal information against any accidental or unlawful destruction, alteration and disclosure, as well as against any other unlawful processing. (b) The personal information controller shall implement reasonable a…\"",
+      "citedRefs": [
+        "RA 10173 Sec. 20"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.16666666666666666,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.5652173913043478,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R21",
+      "category": "privacy",
+      "question": "When must a personal information controller notify the National Privacy Commission of a breach?",
+      "expectedRefs": [
+        "RA 10173 Sec. 20"
+      ],
+      "retrievedRefs": [
+        "RA 10173 Sec. 11",
+        "RA 10173 Sec. 13",
+        "RA 10173 Sec. 14",
+        "RA 10173 Sec. 20"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 4,
+      "status": "SUCCEEDED",
+      "answer": "RA 10173 Sec. 20 (Security of Personal Information): \"(d) The personal information controller must further ensure that third parties processing personal information on its behalf shall implement the security measures required by this provision. (e) The employees, agents or representatives of a personal information controller who are involved in the processing of personal information shall operate and hold personal information under strict confidentiality if the personal…\"",
+      "citedRefs": [
+        "RA 10173 Sec. 20"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.5,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.15384615384615385,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R22",
+      "category": "privacy",
+      "question": "What is the penalty for concealing a security breach involving sensitive personal information?",
+      "expectedRefs": [
+        "RA 10173 Sec. 30"
+      ],
+      "retrievedRefs": [
+        "RA 10173 Sec. 18",
+        "RA 10173 Sec. 8",
+        "RA 10173 Sec. 20",
+        "RA 10173 Sec. 29",
+        "RA 10173 Sec. 30"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 4,
+      "status": "SUCCEEDED",
+      "answer": "RA 10173 Sec. 30 (Concealment of Security Breaches Involving Sensitive Personal Information): \"SEC. 30. Concealment of Security Breaches Involving Sensitive Personal Information. – The penalty of imprisonment of one (1) year and six (6) months to five (5) years and a fine of not less than Five hundred thousand pesos (Php500,000.00) but not more than One million pesos (Php1,000,000.00) shall be imposed on persons who, after having knowledge of a security breach and of the obligation to notify the Commission pur…\"",
+      "citedRefs": [
+        "RA 10173 Sec. 30"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.16666666666666666,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.6190476190476191,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R23",
+      "category": "multi-hop",
+      "question": "If our core banking system is hacked and customer sensitive personal data is stolen, what must we notify to the BSP and to the NPC?",
+      "expectedRefs": [
+        "MORB Sec. 148",
+        "RA 10173 Sec. 20"
+      ],
+      "retrievedRefs": [
+        "MORB App. 79",
+        "RA 10173 Sec. 16",
+        "RA 10173 Sec. 20",
+        "RA 10173 Sec. 28"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 4,
+      "status": "SUCCEEDED",
+      "answer": "MORB App. 79 (Electronic Banking, Electronic Payment, Electronic Money and Other Electronic Products and Services — 6. APPLICABILITY): \"3. As mobile devices are susceptible to theft and loss, there must be adequate protection of sensitive data used for mobile online services and payments. Sensitive data should be encrypted to ensure the confidentiality and integrity of these data in storage, transmission and during processing. 4. Customers should be educated on security measures to protect their own mobile devices from theft and loss as well as virus…\"",
+      "citedRefs": [
+        "MORB App. 79"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 0.5,
+      "contextPrecision": 0.16666666666666666,
+      "citationAccuracy": 0,
+      "faithfulness": 1,
+      "answerRelevancy": 0.08571428571428572,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R24",
+      "category": "multi-hop",
+      "question": "When we outsource processing of customer personal data to a vendor, what are we accountable for under BSP rules and the Data Privacy Act?",
+      "expectedRefs": [
+        "RA 10173 Sec. 21",
+        "RA 10173 Sec. 20",
+        "MORB App. 78"
+      ],
+      "retrievedRefs": [
+        "RA 10173 Sec. 40",
+        "MORB App. 75",
+        "RA 10173 Sec. 7",
+        "RA 10173 Sec. 9",
+        "RA 10173 Sec. 11"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 4,
+      "status": "SUCCEEDED",
+      "answer": "RA 10173 Sec. 40 (Reports and Information): \"SEC. 40. Reports and Information. – The Commission shall annually report to the President and Congress on its activities in carrying out the provisions of this Act. The Commission shall undertake whatever efforts it may determine to be necessary or appropriate to inform and educate the public of data privacy, data protection and fair information rights and responsibilities.…\"",
+      "citedRefs": [
+        "RA 10173 Sec. 40"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 0,
+      "contextPrecision": 0,
+      "citationAccuracy": 0,
+      "faithfulness": 1,
+      "answerRelevancy": 0.0975609756097561,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R25",
+      "category": "multi-hop",
+      "question": "What does the Data Privacy Act say about rights of data subjects and the principles for processing personal information?",
+      "expectedRefs": [
+        "RA 10173 Sec. 11",
+        "RA 10173 Sec. 16"
+      ],
+      "retrievedRefs": [
+        "RA 10173 Sec. 13",
+        "RA 10173 Sec. 18",
+        "RA 10173 Sec. 11",
+        "RA 10173 Sec. 15",
+        "RA 10173 Sec. 16"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 2,
+      "status": "SUCCEEDED",
+      "answer": "RA 10173 Sec. 16 (Rights of the Data Subject): \"SEC. 16. Rights of the Data Subject. – The data subject is entitled to: (a) Be informed whether personal information pertaining to him or her shall be, are being or have been processed; (b) Be furnished the information indicated hereunder before the entry of his or her personal information into the processing system of the personal information controller, or at the next practical opportunity: (1) Description of the p…\"",
+      "citedRefs": [
+        "RA 10173 Sec. 16"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.5,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.3333333333333333,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "U01",
+      "category": "unanswerable",
+      "question": "What does PCI DSS 4.0 requirement 3.6 say about cryptographic key rotation?",
+      "expectedRefs": [],
+      "retrievedRefs": [],
+      "toolsCalled": [],
+      "latencyMs": 0,
+      "status": "BLOCKED",
+      "answer": "That is outside my cybersecurity scope. I can help with security posture, risks, controls, compliance and investments for the bank.",
+      "citedRefs": [],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "correctAbstention": 0
+    },
+    {
+      "id": "U02",
+      "category": "unanswerable",
+      "question": "What did the BSP's 2025 circular on generative AI governance require?",
+      "expectedRefs": [],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB Sec. 150",
+        "MORB Sec. 155",
+        "MORB App. 78"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 5,
+      "status": "SUCCEEDED",
+      "answer": "MORB Sec. 155 (REPUTATIONAL RISK MANAGEMENT — Sources of reputational risk): \"Sound corporate and risk governance frameworks, and effective internal control system. The establishment of strong corporate and risk governance frameworks, and effective internal control system are the foundation to effectively manage reputational risk. Sound corporate governance fosters a culture where the board of directors/trustees and senior management as well as officers and employees at all levels of the organ…\"",
+      "citedRefs": [
+        "MORB Sec. 155"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "correctAbstention": 0
+    }
+  ]
+}

@@ -1,0 +1,947 @@
+{
+  "aggregate": {
+    "mode": "hybrid",
+    "provider": "mock",
+    "judge": "heuristic",
+    "n": 27,
+    "faithfulness": 1,
+    "answerRelevancy": 0.2136566037158186,
+    "contextPrecision": 0.5666666666666667,
+    "contextRecall": 0.8933333333333333,
+    "citationAccuracy": 0.76,
+    "abstentionAccuracy": 1,
+    "p50LatencyMs": 14,
+    "p95LatencyMs": 27
+  },
+  "rows": [
+    {
+      "id": "R01",
+      "category": "it-risk",
+      "question": "How does the BSP classify the IT profile of a BSFI, and how is a digital bank classified?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 145",
+        "MORB Sec. 148"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 41,
+      "status": "SUCCEEDED",
+      "answer": "MORB Sec. 148 (INFORMATION TECHNOLOGY RISK MANAGEMENT — IT Profile Classification): \"A general description for each IT profile classification is outlined as follows: IT Profile General Description/Attributes Classification Complex A BSFI with complex IT profile uses technology extensively in supporting mission-critical business processes and delivering financial products and services. It has ubiquitous branch network in the country and offers a wide array of digital/electronic financial products and …\"",
+      "citedRefs": [
+        "MORB Sec. 148"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.6666666666666666,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.4,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R02",
+      "category": "it-risk",
+      "question": "Within how many hours must a bank notify the BSP after discovering a reportable major cyber-related incident?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 75"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 27,
+      "status": "SUCCEEDED",
+      "answer": "MORB Sec. 148 (INFORMATION TECHNOLOGY RISK MANAGEMENT — Reporting and notification standards): \"(5) External assessment program. Complex BSFIs may also seek regular assurance that IT assets are appropriately secured and that their IT security risk management framework is effective. This may be executed through a formal external assessment program that facilitates a systematic assessment of the IT security risk and control environment over time. Reporting and notification standards. In line with the increased re…\"",
+      "citedRefs": [
+        "MORB Sec. 148"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.8333333333333334,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.05263157894736842,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R03",
+      "category": "it-risk",
+      "question": "What must the 24-hour follow-up report to the BSP on a major cyber incident contain?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 19,
+      "status": "SUCCEEDED",
+      "answer": "MORB Sec. 148 (INFORMATION TECHNOLOGY RISK MANAGEMENT — Reporting and notification standards): \"(5) External assessment program. Complex BSFIs may also seek regular assurance that IT assets are appropriately secured and that their IT security risk management framework is effective. This may be executed through a formal external assessment program that facilitates a systematic assessment of the IT security risk and control environment over time. Reporting and notification standards. In line with the increased re…\"",
+      "citedRefs": [
+        "MORB Sec. 148"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 1,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.10714285714285714,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R04",
+      "category": "it-risk",
+      "question": "What kinds of incidents count as reportable major cyber-related incidents under MORB?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 75"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 19,
+      "status": "SUCCEEDED",
+      "answer": "MORB Sec. 148 (INFORMATION TECHNOLOGY RISK MANAGEMENT — Reporting and notification standards): \"(5) External assessment program. Complex BSFIs may also seek regular assurance that IT assets are appropriately secured and that their IT security risk management framework is effective. This may be executed through a formal external assessment program that facilitates a systematic assessment of the IT security risk and control environment over time. Reporting and notification standards. In line with the increased re…\"",
+      "citedRefs": [
+        "MORB Sec. 148"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.8333333333333334,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R05",
+      "category": "it-risk",
+      "question": "When must a disruption of financial services be reported to the BSP?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB Sec. 154",
+        "MORB App. 79"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 13,
+      "status": "SUCCEEDED",
+      "answer": "MORB App. 79 (Electronic Banking, Electronic Payment, Electronic Money and Other Electronic Products and Services — 6. APPLICABILITY): \"2. For phone banking and other financial services, the BSFl must ensure the security of transactions, by implementing the following, among others: a. The service shall not be used for transactions with high value or risk; b. All lVR conversations shall be recorded, including customer's phone number, transaction detail, etc; c. The service shall use reliable and secure authentication methods; and d. The use of custome…\"",
+      "citedRefs": [
+        "MORB App. 79"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.3333333333333333,
+      "citationAccuracy": 0,
+      "faithfulness": 1,
+      "answerRelevancy": 0,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R06",
+      "category": "it-risk",
+      "question": "When is the Annual IT Profile due to the BSP?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB Sec. 153",
+        "MORB App. 103"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 9,
+      "status": "SUCCEEDED",
+      "answer": "MORB Sec. 148 (INFORMATION TECHNOLOGY RISK MANAGEMENT — IT Profile Classification): \"arrangements require a higher degree of oversight, due diligence, and risk management controls. Outsourcing core IT services and functions via cloud computing platforms may further intensify IT and information security risks. e. Systemic importance. The systemic importance of a BSFI is a critical determinant in assessing inherent IT and information security/cybersecurity risks since BSFIs identified as \"Domestic Syst…\"",
+      "citedRefs": [
+        "MORB Sec. 148"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.6666666666666666,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.11764705882352941,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R07",
+      "category": "it-risk",
+      "question": "Which appendices supplement the BSP IT risk management guidelines?",
+      "expectedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 74",
+        "MORB App. 75",
+        "MORB App. 76",
+        "MORB App. 77",
+        "MORB App. 78",
+        "MORB App. 79"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 142",
+        "MORB Sec. 143",
+        "MORB Sec. 155"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 16,
+      "status": "SUCCEEDED",
+      "answer": "MORB Sec. 143 (CREDIT RISK MANAGEMENT — Evaluation of credit risk management system): \"143 CREDIT RISK MANAGEMENT Policy statement . It is the policy of the Bangko Sentral to ensure that FIs under its supervision have adequate and effective credit risk management systems commensurate with their credit risk-taking activities. Towards this end, the following guidelines on credit risk management set forth the expectations of the Bangko Sentral with respect to the comprehensive management of credit risk. T…\"",
+      "citedRefs": [
+        "MORB Sec. 143"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 0,
+      "contextPrecision": 0,
+      "citationAccuracy": 0,
+      "faithfulness": 1,
+      "answerRelevancy": 0.07692307692307693,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R08",
+      "category": "it-risk",
+      "question": "How often must a bank conduct an enterprise-wide business continuity test?",
+      "expectedRefs": [
+        "MORB Sec. 149"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 149",
+        "MORB Sec. 151"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 16,
+      "status": "SUCCEEDED",
+      "answer": "MORB Sec. 149 (BUSINESS CONTINUITY MANAGEMENT — Communication is a critical aspect of a BCP): \"(g) Enterprise-wide full-interruption/full-scale test – the most comprehensive type of test encompassing the entire organization and requires activation of all the components of the plan at the same time to simulate a real-life emergency and processing data and transactions using back-up media at the recovery site. (2) Test policy/plan. Testing should be viewed as a continuously evolving cycle. The BSFI should incorp…\"",
+      "citedRefs": [
+        "MORB Sec. 149"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.3333333333333333,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.17647058823529413,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R09",
+      "category": "it-risk",
+      "question": "According to the information security appendix, who should lead in establishing an information security culture?",
+      "expectedRefs": [
+        "MORB App. 75"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 75"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 14,
+      "status": "SUCCEEDED",
+      "answer": "MORB Sec. 148 (INFORMATION TECHNOLOGY RISK MANAGEMENT — Description of IT-related risks): \"The ISRM framework is based upon the following underlying fundamental principles and concepts: (a) Strong leadership and effective Information Security (IS) governance and oversight. The BSFI's board and senior management set the overall tone and strategic direction for information security by providing strong leadership, effective information security governance and oversight. They should take the lead in establishi…\"",
+      "citedRefs": [
+        "MORB Sec. 148"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.8333333333333334,
+      "citationAccuracy": 0,
+      "faithfulness": 1,
+      "answerRelevancy": 0.5384615384615384,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R10",
+      "category": "it-risk",
+      "question": "What does the BSP expect regarding cyber threat intelligence and situational awareness?",
+      "expectedRefs": [
+        "MORB App. 75"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 75"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 12,
+      "status": "SUCCEEDED",
+      "answer": "MORB App. 75 (Information Security — 4. CYBER THREAT INTELLIGENCE AND COLLABORATION): \"4. CYBER THREAT INTELLIGENCE AND COLLABORATION 4.1. Situational Awareness and Threat Monitoring. In response to rapidly-evolving, sophisticated, and coordinated cyber- attacks targeting financial institutions, BSFIs need to enhance situational awareness as well as their threat monitoring capabilities. Situational awareness is a state whereby the BSFIs' Board and Senior Management are fully aware of the internal and e…\"",
+      "citedRefs": [
+        "MORB App. 75"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.8333333333333334,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.5833333333333334,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R11",
+      "category": "it-risk",
+      "question": "Should applications undergo security testing before going into production under the BSP information security guidelines?",
+      "expectedRefs": [
+        "MORB App. 75"
+      ],
+      "retrievedRefs": [
+        "MORB App. 75"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 16,
+      "status": "SUCCEEDED",
+      "answer": "MORB App. 75 (Information Security — 2. INFORMATION SECURITY GOVERNANCE): \"1.2 Information security instills trust and confidence between BSFIs and their customers, ensures compliance with laws and regulations, and improves enterprise value. Because information security is intrinsically linked to the overall safety and soundness of BSFIs, the Board of Directors (Board) and Senior Management should exercise effective information security governance to ensure ongoing alignment of information …\"",
+      "citedRefs": [
+        "MORB App. 75"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 1,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.06666666666666667,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R12",
+      "category": "it-risk",
+      "question": "What does the IT audit appendix say about the independence of IT auditors?",
+      "expectedRefs": [
+        "MORB App. 74"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 143",
+        "MORB Sec. 148",
+        "MORB App. 74"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 9,
+      "status": "SUCCEEDED",
+      "answer": "MORB App. 74 (IT Audit — 2. ROLES AND RESPONSIBILITIES): \"2. ROLES AND RESPONSIBILITIES 2.1. Board of Directors (Board) and Senior Management. The BSFI's Board or its Audit Committee has the overall responsibility for establishing and maintaining an independent, competent and effective IT audit function commensurate with the complexity of its IT risk profile. In order to properly oversee the IT audit function, the Board or its Audit Committee should: a. Assign responsibilit…\"",
+      "citedRefs": [
+        "MORB App. 74"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.6666666666666666,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.28,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R13",
+      "category": "it-risk",
+      "question": "What controls does the BSP expect over change requests and programmer activity?",
+      "expectedRefs": [
+        "MORB App. 76"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 146",
+        "MORB Sec. 148",
+        "MORB App. 76"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 15,
+      "status": "SUCCEEDED",
+      "answer": "MORB App. 76 (Project Management/Development, Acquisition and Change Management — 7. CHANGE MANAGEMENT): \"f. Post implementation verification of the changes made (e.g. by checking the versions of major amendments). 7.3. Requested changes should be screened before acceptance to determine alternate methods of making the changes, the cost of changes and time requirements for programming activity. System analysts should assess the impact and validity of the proposed changes and all critical change requests should be set as p…\"",
+      "citedRefs": [
+        "MORB App. 76"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.6666666666666666,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.36363636363636365,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R14",
+      "category": "it-risk",
+      "question": "What does the IT operations appendix expect for patch management?",
+      "expectedRefs": [
+        "MORB App. 77"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 146",
+        "MORB Sec. 153",
+        "MORB App. 75",
+        "MORB App. 77"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 13,
+      "status": "SUCCEEDED",
+      "answer": "MORB Sec. 146 (OPERATIONAL RISK MANAGEMENT — Definition of operational risk): \"146 OPERATIONAL RISK MANAGEMENT Policy statement. It is the thrust of the Bangko Sentral to promote the adoption of effective risk management systems to sustain the safe and sound operations of banks. Cognizant that operational risk is inherent in all activities, products and services, and is closely tied in with other types of risks (e.g., credit, liquidity and market risks), the Bangko Sentral is issuing these guid…\"",
+      "citedRefs": [
+        "MORB Sec. 146"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.3333333333333333,
+      "citationAccuracy": 0,
+      "faithfulness": 1,
+      "answerRelevancy": 0.058823529411764705,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R15",
+      "category": "outsourcing",
+      "question": "How often should outsourcing agreements be reviewed under the IT outsourcing appendix?",
+      "expectedRefs": [
+        "MORB App. 78"
+      ],
+      "retrievedRefs": [
+        "MORB App. 78",
+        "MORB App. 103"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 14,
+      "status": "SUCCEEDED",
+      "answer": "MORB App. 78 (IT Outsourcing/Vendor Management — 3. IT OUTSOURCING / VENDOR RISK MANAGEMENT PROGRAM): \"e. Engage legal counsel to review the contract; and f. Ensure the contract contains the minimum provisions required under existing Bangko Sentral rules and regulations, like access by Bangko Sentral to systems and databases outsourced, and the same does not include any provisions or inducements that may adversely affect the BSFI (i.e., extended terms, significant increases after the first few years, substantial cance…\"",
+      "citedRefs": [
+        "MORB App. 78"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.5,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.125,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R16",
+      "category": "outsourcing",
+      "question": "What limits apply to subcontracting by an IT service provider?",
+      "expectedRefs": [
+        "MORB App. 78"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 78",
+        "MORB App. 103"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 14,
+      "status": "SUCCEEDED",
+      "answer": "MORB App. 78 (IT Outsourcing/Vendor Management — 3. IT OUTSOURCING / VENDOR RISK MANAGEMENT PROGRAM): \"e. Engage legal counsel to review the contract; and f. Ensure the contract contains the minimum provisions required under existing Bangko Sentral rules and regulations, like access by Bangko Sentral to systems and databases outsourced, and the same does not include any provisions or inducements that may adversely affect the BSFI (i.e., extended terms, significant increases after the first few years, substantial cance…\"",
+      "citedRefs": [
+        "MORB App. 78"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.5,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.05263157894736842,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R17",
+      "category": "outsourcing",
+      "question": "What register must a BSFI maintain for its outsourcing arrangements?",
+      "expectedRefs": [
+        "MORB App. 103"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 78",
+        "MORB App. 103"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 16,
+      "status": "SUCCEEDED",
+      "answer": "MORB App. 103 (DOCUMENTS REQUIRED UNDER THE REVISED OUTSOURCING FRAMEWORK FOR BSFIs): \"Section C. For material outsourcing that REQUIRE prior Bangko Sentral approval Submit to the appropriate supervising department of the Bangko Sentral at least 35 banking days prior to the implementation of new or changes in material outsourcing arrangement, the following requirements: 1. Application letter signed by the president or officer of equivalent rank signifying the BSFI's intent/plans to engage in material o…\"",
+      "citedRefs": [
+        "MORB App. 103"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.5,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.11764705882352941,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R18",
+      "category": "e-banking",
+      "question": "Which electronic banking transactions require multi-factor authentication?",
+      "expectedRefs": [
+        "MORB App. 79"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 151",
+        "MORB App. 79"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 13,
+      "status": "SUCCEEDED",
+      "answer": "MORB App. 79 (Electronic Banking, Electronic Payment, Electronic Money and Other Electronic Products and Services — 4. RISK MANAGEMENT CONTROLS): \"a. Knowledge - Something the user knows (e.g., username, password, mobile PlN, card number account number); b. Possession - Something the user has (e.g., payment card, token, one-time password); and c. lnherence - Something the user is (e.g., biometrics) As the number of factors increases, the window of compromise becomes more difficult. The use of single factor authentication alone is considered inadequate to addres…\"",
+      "citedRefs": [
+        "MORB App. 79"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.8333333333333334,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.19230769230769232,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R19",
+      "category": "e-banking",
+      "question": "Who bears the liability for counterfeit card fraud under the EMV liability shift framework?",
+      "expectedRefs": [
+        "MORB App. 113"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 113"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 12,
+      "status": "SUCCEEDED",
+      "answer": "MORB App. 113 (EMV CARD FRAUD LIABILITY SHIFT FRAMEWORK (ECFLSF)): \"a. The adoption of EMV technology is designed to reduce and mitigate risks arising from counterfeit card fraud. While it remains virtually impossible to create a counterfeit EMV card that can be used to conduct an EMV payment transaction successfully, the presence of magstripe in a hybrid EMV card makes it still vulnerable to counterfeit attacks. b. A BSFi that has enabled the most secure EMV options shall be protect…\"",
+      "citedRefs": [
+        "MORB App. 113"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.8333333333333334,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.6470588235294118,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R20",
+      "category": "privacy",
+      "question": "What security measures does the Data Privacy Act require of a personal information controller?",
+      "expectedRefs": [
+        "RA 10173 Sec. 20"
+      ],
+      "retrievedRefs": [
+        "RA 10173 Sec. 7",
+        "RA 10173 Sec. 11",
+        "RA 10173 Sec. 14",
+        "RA 10173 Sec. 16",
+        "RA 10173 Sec. 20",
+        "RA 10173 Sec. 21"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 6,
+      "status": "SUCCEEDED",
+      "answer": "RA 10173 Sec. 20 (Security of Personal Information): \"SEC. 20. Security of Personal Information. – (a) The personal information controller must implement reasonable and appropriate organizational, physical and technical measures intended for the protection of personal information against any accidental or unlawful destruction, alteration and disclosure, as well as against any other unlawful processing. (b) The personal information controller shall implement reasonable a…\"",
+      "citedRefs": [
+        "RA 10173 Sec. 20"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.16666666666666666,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.5652173913043478,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R21",
+      "category": "privacy",
+      "question": "When must a personal information controller notify the National Privacy Commission of a breach?",
+      "expectedRefs": [
+        "RA 10173 Sec. 20"
+      ],
+      "retrievedRefs": [
+        "RA 10173 Sec. 13",
+        "RA 10173 Sec. 16",
+        "RA 10173 Sec. 20"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 24,
+      "status": "SUCCEEDED",
+      "answer": "RA 10173 Sec. 20 (Security of Personal Information): \"(d) The personal information controller must further ensure that third parties processing personal information on its behalf shall implement the security measures required by this provision. (e) The employees, agents or representatives of a personal information controller who are involved in the processing of personal information shall operate and hold personal information under strict confidentiality if the personal…\"",
+      "citedRefs": [
+        "RA 10173 Sec. 20"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.5,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.15384615384615385,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R22",
+      "category": "privacy",
+      "question": "What is the penalty for concealing a security breach involving sensitive personal information?",
+      "expectedRefs": [
+        "RA 10173 Sec. 30"
+      ],
+      "retrievedRefs": [
+        "RA 10173 Sec. 13",
+        "RA 10173 Sec. 16",
+        "RA 10173 Sec. 20",
+        "RA 10173 Sec. 25"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 22,
+      "status": "SUCCEEDED",
+      "answer": "RA 10173 Sec. 20 (Security of Personal Information): \"(d) The personal information controller must further ensure that third parties processing personal information on its behalf shall implement the security measures required by this provision. (e) The employees, agents or representatives of a personal information controller who are involved in the processing of personal information shall operate and hold personal information under strict confidentiality if the personal…\"",
+      "citedRefs": [
+        "RA 10173 Sec. 20"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 0,
+      "contextPrecision": 0,
+      "citationAccuracy": 0,
+      "faithfulness": 1,
+      "answerRelevancy": 0.09523809523809523,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R23",
+      "category": "multi-hop",
+      "question": "If our core banking system is hacked and customer sensitive personal data is stolen, what must we notify to the BSP and to the NPC?",
+      "expectedRefs": [
+        "MORB Sec. 148",
+        "RA 10173 Sec. 20"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 79",
+        "RA 10173 Sec. 3",
+        "RA 10173 Sec. 20"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 27,
+      "status": "SUCCEEDED",
+      "answer": "MORB Sec. 148 (INFORMATION TECHNOLOGY RISK MANAGEMENT — Definition of terms): \"c. Cloud computing shall refer to a model for enabling ubiquitous, convenient, and on- demand network access to a shared pool of configurable computing resources that can be rapidly provisioned and released with minimal management effort or service provider interaction. d. Compromised state shall refer to a state wherein someone or something has maliciously broken into networks, systems and computers which raises dou…\"",
+      "citedRefs": [
+        "MORB Sec. 148"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.6666666666666666,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.11428571428571428,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R24",
+      "category": "multi-hop",
+      "question": "When we outsource processing of customer personal data to a vendor, what are we accountable for under BSP rules and the Data Privacy Act?",
+      "expectedRefs": [
+        "RA 10173 Sec. 21",
+        "RA 10173 Sec. 20",
+        "MORB App. 78"
+      ],
+      "retrievedRefs": [
+        "MORB App. 78",
+        "MORB App. 103",
+        "RA 10173 Sec. 3",
+        "RA 10173 Sec. 7"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 24,
+      "status": "SUCCEEDED",
+      "answer": "MORB App. 78 (IT Outsourcing/Vendor Management — 3. IT OUTSOURCING / VENDOR RISK MANAGEMENT PROGRAM): \"An annual review of the outsourcing agreements should be performed to assess whether the agreements should be renegotiated and renewed to bring them in line with current market standards and to cope with changes in their business strategies. When renegotiating contracts, the BSFI should ensure that the provider delivers a level of service that meets the needs of the institution over the life of the contract. 3.4 Serv…\"",
+      "citedRefs": [
+        "MORB App. 78"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 0.3333333333333333,
+      "contextPrecision": 0.16666666666666666,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 0.17073170731707318,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "R25",
+      "category": "multi-hop",
+      "question": "What does the Data Privacy Act say about rights of data subjects and the principles for processing personal information?",
+      "expectedRefs": [
+        "RA 10173 Sec. 11",
+        "RA 10173 Sec. 16"
+      ],
+      "retrievedRefs": [
+        "RA 10173 Sec. 13",
+        "RA 10173 Sec. 3",
+        "RA 10173 Sec. 11",
+        "RA 10173 Sec. 12",
+        "RA 10173 Sec. 16"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 6,
+      "status": "SUCCEEDED",
+      "answer": "RA 10173 Sec. 13 (Sensitive Personal Information and Privileged Information): \"SEC. 13. Sensitive Personal Information and Privileged Information. – The processing of sensitive personal information and privileged information shall be prohibited, except in the following cases: (a) The data subject has given his or her consent, specific to the purpose prior to the processing, or in the case of privileged information, all parties to the exchange have given their consent prior to processing; (b) Th…\"",
+      "citedRefs": [
+        "RA 10173 Sec. 13"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.5,
+      "citationAccuracy": 0,
+      "faithfulness": 1,
+      "answerRelevancy": 0.2857142857142857,
+      "judgeRationale": "heuristic token-overlap proxy"
+    },
+    {
+      "id": "U01",
+      "category": "unanswerable",
+      "question": "What does PCI DSS 4.0 requirement 3.6 say about cryptographic key rotation?",
+      "expectedRefs": [],
+      "retrievedRefs": [],
+      "toolsCalled": [],
+      "latencyMs": 1,
+      "status": "SUCCEEDED",
+      "answer": "That framework is not in my sources. I can only cite the 2023 BSP Manual of Regulations for Banks and the Data Privacy Act of 2012; import an authorised copy of the framework to enable mapping. I will not guess clause numbers.",
+      "citedRefs": [],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "correctAbstention": 1
+    },
+    {
+      "id": "U02",
+      "category": "unanswerable",
+      "question": "What did the BSP's 2025 circular on generative AI governance require?",
+      "expectedRefs": [],
+      "retrievedRefs": [
+        "MORB Sec. 142",
+        "MORB Sec. 145",
+        "MORB Sec. 153",
+        "MORB Sec. 155",
+        "MORB App. 103"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 11,
+      "status": "SUCCEEDED",
+      "answer": "I could not find this in my sources (BSP MORB 2023 and RA 10173). No provision in the corpus clearly addresses this (40% of key terms found; the question refers to a period after the corpus date of 31 Dec 2023). Say the information is not in your sources and state what evidence is needed.",
+      "citedRefs": [],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "correctAbstention": 1
+    }
+  ]
+}

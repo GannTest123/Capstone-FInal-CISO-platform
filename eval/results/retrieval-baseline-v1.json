@@ -1,0 +1,549 @@
+{
+  "aggregate": {
+    "mode": "vector",
+    "n": 25,
+    "contextRecall": 0.8657142857142857,
+    "contextPrecision": 0.44666666666666655,
+    "hitAt1": 0.68,
+    "mrr": 0.7659999999999999,
+    "p50LatencyMs": 4,
+    "embedding": "hash"
+  },
+  "rows": [
+    {
+      "id": "R01",
+      "category": "it-risk",
+      "question": "How does the BSP classify the IT profile of a BSFI, and how is a digital bank classified?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "RA 10173 Sec. 14",
+        "RA 10173 Sec. 16",
+        "RA 10173 Sec. 20",
+        "MORB Sec. 155",
+        "MORB Sec. 151",
+        "MORB Sec. 151"
+      ],
+      "contextRecall": 0,
+      "contextPrecision": 0,
+      "hit1": 0,
+      "mrr": 0,
+      "latencyMs": 9
+    },
+    {
+      "id": "R02",
+      "category": "it-risk",
+      "question": "Within how many hours must a bank notify the BSP after discovering a reportable major cyber-related incident?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB Sec. 148",
+        "MORB Sec. 148",
+        "MORB Sec. 148",
+        "MORB Sec. 148",
+        "MORB App. 75"
+      ],
+      "contextRecall": 1,
+      "contextPrecision": 0.8333333333333334,
+      "hit1": 1,
+      "mrr": 1,
+      "latencyMs": 5
+    },
+    {
+      "id": "R03",
+      "category": "it-risk",
+      "question": "What must the 24-hour follow-up report to the BSP on a major cyber incident contain?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB Sec. 148",
+        "MORB Sec. 148",
+        "MORB Sec. 148",
+        "MORB App. 75",
+        "MORB Sec. 148"
+      ],
+      "contextRecall": 1,
+      "contextPrecision": 0.8333333333333334,
+      "hit1": 1,
+      "mrr": 1,
+      "latencyMs": 4
+    },
+    {
+      "id": "R04",
+      "category": "it-risk",
+      "question": "What kinds of incidents count as reportable major cyber-related incidents under MORB?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB Sec. 148",
+        "MORB Sec. 148",
+        "MORB Sec. 148",
+        "MORB Sec. 148",
+        "MORB Sec. 148"
+      ],
+      "contextRecall": 1,
+      "contextPrecision": 1,
+      "hit1": 1,
+      "mrr": 1,
+      "latencyMs": 4
+    },
+    {
+      "id": "R05",
+      "category": "it-risk",
+      "question": "When must a disruption of financial services be reported to the BSP?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 150",
+        "MORB Sec. 148",
+        "MORB App. 79",
+        "MORB App. 79",
+        "MORB App. 79",
+        "MORB App. 79"
+      ],
+      "contextRecall": 1,
+      "contextPrecision": 0.16666666666666666,
+      "hit1": 0,
+      "mrr": 0.5,
+      "latencyMs": 4
+    },
+    {
+      "id": "R06",
+      "category": "it-risk",
+      "question": "When is the Annual IT Profile due to the BSP?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB Sec. 148",
+        "MORB App. 74",
+        "MORB Sec. 148",
+        "MORB Sec. 147",
+        "MORB App. 79"
+      ],
+      "contextRecall": 1,
+      "contextPrecision": 0.5,
+      "hit1": 1,
+      "mrr": 1,
+      "latencyMs": 4
+    },
+    {
+      "id": "R07",
+      "category": "it-risk",
+      "question": "Which appendices supplement the BSP IT risk management guidelines?",
+      "expectedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 74",
+        "MORB App. 75",
+        "MORB App. 76",
+        "MORB App. 77",
+        "MORB App. 78",
+        "MORB App. 79"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 141",
+        "MORB Sec. 155",
+        "MORB Sec. 155",
+        "MORB Sec. 155",
+        "MORB Sec. 148",
+        "MORB Sec. 142"
+      ],
+      "contextRecall": 0.14285714285714285,
+      "contextPrecision": 0.16666666666666666,
+      "hit1": 0,
+      "mrr": 0.2,
+      "latencyMs": 4
+    },
+    {
+      "id": "R08",
+      "category": "it-risk",
+      "question": "How often must a bank conduct an enterprise-wide business continuity test?",
+      "expectedRefs": [
+        "MORB Sec. 149"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 149",
+        "MORB Sec. 145",
+        "MORB Sec. 153",
+        "MORB Sec. 152",
+        "MORB App. 75",
+        "MORB Sec. 145"
+      ],
+      "contextRecall": 1,
+      "contextPrecision": 0.16666666666666666,
+      "hit1": 1,
+      "mrr": 1,
+      "latencyMs": 4
+    },
+    {
+      "id": "R09",
+      "category": "it-risk",
+      "question": "According to the information security appendix, who should lead in establishing an information security culture?",
+      "expectedRefs": [
+        "MORB App. 75"
+      ],
+      "retrievedRefs": [
+        "MORB App. 75",
+        "MORB App. 75",
+        "MORB Sec. 148",
+        "MORB App. 75",
+        "MORB App. 75",
+        "MORB App. 75"
+      ],
+      "contextRecall": 1,
+      "contextPrecision": 0.8333333333333334,
+      "hit1": 1,
+      "mrr": 1,
+      "latencyMs": 3
+    },
+    {
+      "id": "R10",
+      "category": "it-risk",
+      "question": "What does the BSP expect regarding cyber threat intelligence and situational awareness?",
+      "expectedRefs": [
+        "MORB App. 75"
+      ],
+      "retrievedRefs": [
+        "MORB App. 75",
+        "MORB App. 75",
+        "MORB App. 75",
+        "MORB App. 75",
+        "MORB App. 75",
+        "RA 10173 Sec. 4"
+      ],
+      "contextRecall": 1,
+      "contextPrecision": 0.8333333333333334,
+      "hit1": 1,
+      "mrr": 1,
+      "latencyMs": 4
+    },
+    {
+      "id": "R11",
+      "category": "it-risk",
+      "question": "Should applications undergo security testing before going into production under the BSP information security guidelines?",
+      "expectedRefs": [
+        "MORB App. 75"
+      ],
+      "retrievedRefs": [
+        "MORB App. 75",
+        "MORB App. 75",
+        "MORB App. 76",
+        "MORB App. 75",
+        "MORB App. 75",
+        "MORB App. 75"
+      ],
+      "contextRecall": 1,
+      "contextPrecision": 0.8333333333333334,
+      "hit1": 1,
+      "mrr": 1,
+      "latencyMs": 4
+    },
+    {
+      "id": "R12",
+      "category": "it-risk",
+      "question": "What does the IT audit appendix say about the independence of IT auditors?",
+      "expectedRefs": [
+        "MORB App. 74"
+      ],
+      "retrievedRefs": [
+        "MORB App. 74",
+        "MORB Sec. 148",
+        "MORB Sec. 156",
+        "MORB App. 74",
+        "MORB App. 77",
+        "MORB App. 79"
+      ],
+      "contextRecall": 1,
+      "contextPrecision": 0.3333333333333333,
+      "hit1": 1,
+      "mrr": 1,
+      "latencyMs": 3
+    },
+    {
+      "id": "R13",
+      "category": "it-risk",
+      "question": "What controls does the BSP expect over change requests and programmer activity?",
+      "expectedRefs": [
+        "MORB App. 76"
+      ],
+      "retrievedRefs": [
+        "MORB App. 76",
+        "RA 10173 Sec. 3",
+        "MORB App. 76",
+        "MORB App. 74",
+        "MORB Sec. 148",
+        "MORB Sec. 141"
+      ],
+      "contextRecall": 1,
+      "contextPrecision": 0.3333333333333333,
+      "hit1": 1,
+      "mrr": 1,
+      "latencyMs": 4
+    },
+    {
+      "id": "R14",
+      "category": "it-risk",
+      "question": "What does the IT operations appendix expect for patch management?",
+      "expectedRefs": [
+        "MORB App. 77"
+      ],
+      "retrievedRefs": [
+        "MORB App. 77",
+        "MORB Sec. 144",
+        "MORB Sec. 146",
+        "MORB Sec. 144",
+        "MORB Sec. 153",
+        "MORB Sec. 143"
+      ],
+      "contextRecall": 1,
+      "contextPrecision": 0.16666666666666666,
+      "hit1": 1,
+      "mrr": 1,
+      "latencyMs": 4
+    },
+    {
+      "id": "R15",
+      "category": "outsourcing",
+      "question": "How often should outsourcing agreements be reviewed under the IT outsourcing appendix?",
+      "expectedRefs": [
+        "MORB App. 78"
+      ],
+      "retrievedRefs": [
+        "MORB App. 103",
+        "MORB App. 103",
+        "MORB Sec. 153",
+        "MORB App. 78",
+        "MORB App. 78",
+        "MORB Sec. 145"
+      ],
+      "contextRecall": 1,
+      "contextPrecision": 0.3333333333333333,
+      "hit1": 0,
+      "mrr": 0.25,
+      "latencyMs": 4
+    },
+    {
+      "id": "R16",
+      "category": "outsourcing",
+      "question": "What limits apply to subcontracting by an IT service provider?",
+      "expectedRefs": [
+        "MORB App. 78"
+      ],
+      "retrievedRefs": [
+        "MORB App. 79",
+        "MORB App. 78",
+        "MORB App. 78",
+        "MORB Sec. 154",
+        "MORB Sec. 152",
+        "MORB App. 78"
+      ],
+      "contextRecall": 1,
+      "contextPrecision": 0.5,
+      "hit1": 0,
+      "mrr": 0.5,
+      "latencyMs": 3
+    },
+    {
+      "id": "R17",
+      "category": "outsourcing",
+      "question": "What register must a BSFI maintain for its outsourcing arrangements?",
+      "expectedRefs": [
+        "MORB App. 103"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 75",
+        "MORB App. 75",
+        "MORB Sec. 148",
+        "MORB App. 103",
+        "MORB App. 103"
+      ],
+      "contextRecall": 1,
+      "contextPrecision": 0.3333333333333333,
+      "hit1": 0,
+      "mrr": 0.2,
+      "latencyMs": 4
+    },
+    {
+      "id": "R18",
+      "category": "e-banking",
+      "question": "Which electronic banking transactions require multi-factor authentication?",
+      "expectedRefs": [
+        "MORB App. 79"
+      ],
+      "retrievedRefs": [
+        "MORB App. 79",
+        "MORB App. 79",
+        "MORB Sec. 145",
+        "MORB App. 79",
+        "MORB Sec. 152",
+        "MORB App. 79"
+      ],
+      "contextRecall": 1,
+      "contextPrecision": 0.6666666666666666,
+      "hit1": 1,
+      "mrr": 1,
+      "latencyMs": 3
+    },
+    {
+      "id": "R19",
+      "category": "e-banking",
+      "question": "Who bears the liability for counterfeit card fraud under the EMV liability shift framework?",
+      "expectedRefs": [
+        "MORB App. 113"
+      ],
+      "retrievedRefs": [
+        "MORB App. 113",
+        "MORB App. 113",
+        "MORB App. 113",
+        "MORB App. 113",
+        "MORB App. 113",
+        "MORB Sec. 148"
+      ],
+      "contextRecall": 1,
+      "contextPrecision": 0.8333333333333334,
+      "hit1": 1,
+      "mrr": 1,
+      "latencyMs": 5
+    },
+    {
+      "id": "R20",
+      "category": "privacy",
+      "question": "What security measures does the Data Privacy Act require of a personal information controller?",
+      "expectedRefs": [
+        "RA 10173 Sec. 20"
+      ],
+      "retrievedRefs": [
+        "RA 10173 Sec. 20",
+        "RA 10173 Sec. 14",
+        "RA 10173 Sec. 7",
+        "RA 10173 Sec. 11",
+        "RA 10173 Sec. 15",
+        "RA 10173 Sec. 24"
+      ],
+      "contextRecall": 1,
+      "contextPrecision": 0.16666666666666666,
+      "hit1": 1,
+      "mrr": 1,
+      "latencyMs": 3
+    },
+    {
+      "id": "R21",
+      "category": "privacy",
+      "question": "When must a personal information controller notify the National Privacy Commission of a breach?",
+      "expectedRefs": [
+        "RA 10173 Sec. 20"
+      ],
+      "retrievedRefs": [
+        "RA 10173 Sec. 20",
+        "RA 10173 Sec. 13",
+        "RA 10173 Sec. 20",
+        "RA 10173 Sec. 20",
+        "RA 10173 Sec. 11",
+        "RA 10173 Sec. 14"
+      ],
+      "contextRecall": 1,
+      "contextPrecision": 0.5,
+      "hit1": 1,
+      "mrr": 1,
+      "latencyMs": 4
+    },
+    {
+      "id": "R22",
+      "category": "privacy",
+      "question": "What is the penalty for concealing a security breach involving sensitive personal information?",
+      "expectedRefs": [
+        "RA 10173 Sec. 30"
+      ],
+      "retrievedRefs": [
+        "RA 10173 Sec. 30",
+        "RA 10173 Sec. 20",
+        "RA 10173 Sec. 20",
+        "RA 10173 Sec. 29",
+        "RA 10173 Sec. 18",
+        "RA 10173 Sec. 8"
+      ],
+      "contextRecall": 1,
+      "contextPrecision": 0.16666666666666666,
+      "hit1": 1,
+      "mrr": 1,
+      "latencyMs": 4
+    },
+    {
+      "id": "R23",
+      "category": "multi-hop",
+      "question": "If our core banking system is hacked and customer sensitive personal data is stolen, what must we notify to the BSP and to the NPC?",
+      "expectedRefs": [
+        "MORB Sec. 148",
+        "RA 10173 Sec. 20"
+      ],
+      "retrievedRefs": [
+        "MORB App. 79",
+        "RA 10173 Sec. 20",
+        "MORB App. 79",
+        "RA 10173 Sec. 28",
+        "RA 10173 Sec. 16",
+        "MORB App. 79"
+      ],
+      "contextRecall": 0.5,
+      "contextPrecision": 0.16666666666666666,
+      "hit1": 0,
+      "mrr": 0.5,
+      "latencyMs": 4
+    },
+    {
+      "id": "R24",
+      "category": "multi-hop",
+      "question": "When we outsource processing of customer personal data to a vendor, what are we accountable for under BSP rules and the Data Privacy Act?",
+      "expectedRefs": [
+        "RA 10173 Sec. 21",
+        "RA 10173 Sec. 20",
+        "MORB App. 78"
+      ],
+      "retrievedRefs": [
+        "RA 10173 Sec. 40",
+        "RA 10173 Sec. 7",
+        "RA 10173 Sec. 7",
+        "MORB App. 75",
+        "RA 10173 Sec. 11",
+        "RA 10173 Sec. 9"
+      ],
+      "contextRecall": 0,
+      "contextPrecision": 0,
+      "hit1": 0,
+      "mrr": 0,
+      "latencyMs": 5
+    },
+    {
+      "id": "R25",
+      "category": "multi-hop",
+      "question": "What does the Data Privacy Act say about rights of data subjects and the principles for processing personal information?",
+      "expectedRefs": [
+        "RA 10173 Sec. 11",
+        "RA 10173 Sec. 16"
+      ],
+      "retrievedRefs": [
+        "RA 10173 Sec. 16",
+        "RA 10173 Sec. 15",
+        "RA 10173 Sec. 11",
+        "RA 10173 Sec. 13",
+        "RA 10173 Sec. 18",
+        "RA 10173 Sec. 16"
+      ],
+      "contextRecall": 1,
+      "contextPrecision": 0.5,
+      "hit1": 1,
+      "mrr": 1,
+      "latencyMs": 5
+    }
+  ]
+}

@@ -1,0 +1,923 @@
+// Enterprise Cybersecurity Operations Platform: relational schema.
+// All demonstration data is synthetic (see prisma/seed.ts).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  extensions = [vector]
+}
+
+// ───────────── Organisation, identity and access ─────────────
+
+model Organization {
+  id          String       @id @default(cuid())
+  name        String
+  synthetic   Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  departments Department[]
+}
+
+model Department {
+  id             String       @id @default(cuid())
+  code           String       @unique
+  name           String
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  users          User[]
+  assets         Asset[]
+  services       BusinessService[]
+  risks          Risk[]
+  vulnerabilities Vulnerability[]
+  documents      Document[]
+  budgetLines    BudgetLine[]
+  maturity       MaturityAssessment[]
+  auditFindings  AuditFinding[]
+  metricSnapshots MetricSnapshot[]
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  description String?
+  // Permission keys, e.g. "risk:write", "riskAcceptance:approve", "kb:read:ALL"
+  permissions String[]
+  readOnly    Boolean  @default(false)
+  users       User[]
+  updatedAt   DateTime @updatedAt
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  name         String
+  passwordHash String?
+  externalId   String?    @unique // OIDC subject (Entra ID) when SSO is enabled
+  roleId       String
+  role         Role       @relation(fields: [roleId], references: [id])
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id])
+  active       Boolean    @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime   @default(now())
+
+  ownedRisks          Risk[]              @relation("RiskOwner")
+  riskFindings        Finding[]           @relation("FindingRiskOwner")
+  techFindings        Finding[]           @relation("FindingTechOwner")
+  requestedAcceptances RiskAcceptance[]   @relation("AcceptanceRequester")
+  businessAcceptances RiskAcceptance[]    @relation("AcceptanceBusinessOwner")
+  approvalSteps       ApprovalStep[]
+  tasks               RemediationTask[]
+  conversations       AiConversation[]
+  notifications       Notification[]
+  auditLogs           AuditLog[]
+  executions          AgentExecution[]
+  reportsCreated      Report[]            @relation("ReportCreator")
+  reportsApproved     Report[]            @relation("ReportApprover")
+  documents           Document[]
+}
+
+// ───────────── Services, assets, vendors ─────────────
+
+model BusinessService {
+  id           String     @id @default(cuid())
+  code         String     @unique
+  name         String
+  description  String
+  criticality  Int // 1 (low) .. 5 (critical)
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id])
+  ownerName    String
+  assets       Asset[]
+  findings     Finding[]
+  risks        Risk[]
+  incidents    Incident[]
+  bcpPlans     BcpPlan[]
+}
+
+model Asset {
+  id                String           @id @default(cuid())
+  code              String           @unique
+  name              String
+  assetType         String // AWS_ACCOUNT | APPLICATION | API | ENDPOINT | DATABASE | INFRASTRUCTURE | AI_WORKLOAD | CLOUD_WORKLOAD
+  environment       String // PROD | UAT | DEV
+  criticality       Int
+  internetFacing    Boolean          @default(false)
+  inInventory       Boolean          @default(true) // false = discovered but not in official inventory
+  businessServiceId String?
+  businessService   BusinessService? @relation(fields: [businessServiceId], references: [id])
+  departmentId      String
+  department        Department       @relation(fields: [departmentId], references: [id])
+  ownerName         String
+  attributes        Json             @default("{}")
+  createdAt         DateTime         @default(now())
+
+  dependsOn        AssetDependency[] @relation("DepFrom")
+  dependents       AssetDependency[] @relation("DepTo")
+  coverage         CoverageCell[]
+  vulnerabilities  Vulnerability[]
+  findingLinks     FindingAsset[]
+  implementations  ControlImplementation[]
+
+  @@index([assetType])
+  @@index([businessServiceId])
+}
+
+model AssetDependency {
+  id     String @id @default(cuid())
+  fromId String
+  toId   String
+  from   Asset  @relation("DepFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  to     Asset  @relation("DepTo", fields: [toId], references: [id], onDelete: Cascade)
+  kind   String @default("depends_on")
+
+  @@unique([fromId, toId])
+}
+
+model Vendor {
+  id                String     @id @default(cuid())
+  code              String     @unique
+  name              String
+  category          String
+  tier              Int // 1 critical .. 3 low
+  dataAccess        String // NONE | INTERNAL | CUSTOMER_PII | FINANCIAL
+  assessmentStatus  String // CURRENT | DUE | OVERDUE | NOT_STARTED
+  lastAssessedAt    DateTime?
+  nextAssessmentDue DateTime
+  outsourcingNotified Boolean @default(false) // MORB outsourcing notification flag (synthetic)
+  contracts         Contract[]
+  products          SecurityProduct[]
+}
+
+model Contract {
+  id        String   @id @default(cuid())
+  vendorId  String
+  vendor    Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  reference String   @unique
+  startDate DateTime
+  endDate   DateTime
+  valuePhp  Decimal  @db.Decimal(14, 2)
+  rightToAudit Boolean @default(true)
+}
+
+// ───────────── Security technology ─────────────
+
+model SecurityCapability {
+  id       String              @id @default(cuid())
+  key      String              @unique
+  name     String
+  ordinal  Int
+  products ProductCapability[]
+  cells    CoverageCell[]
+  controls SecurityControl[]
+}
+
+model SecurityProduct {
+  id                 String              @id @default(cuid())
+  code               String              @unique
+  name               String
+  vendorName         String
+  vendorId           String?
+  vendor             Vendor?             @relation(fields: [vendorId], references: [id])
+  category           String
+  businessOwner      String
+  technicalOwner     String
+  annualCostPhp      Decimal             @db.Decimal(14, 2)
+  contractStart      DateTime
+  renewalDate        DateTime
+  purchasedLicenses  Int
+  usedLicenses       Int
+  eligibleAssets     Int
+  protectedAssets    Int
+  integrationStatus  String // INTEGRATED | PARTIAL | NOT_INTEGRATED
+  effectiveness      Int // 0..100 operational effectiveness score from control testing
+  dependencies       String[]
+  recommendation     String? // KEEP | OPTIMIZE | EXPAND | CONSOLIDATE | REPLACE | RETIRE | ACQUIRE | INVESTIGATE
+  recommendationWhy  String?
+  capabilities       ProductCapability[]
+  cells              CoverageCell[]
+  implementations    ControlImplementation[]
+}
+
+model ProductCapability {
+  id           String             @id @default(cuid())
+  productId    String
+  capabilityId String
+  product      SecurityProduct    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  capability   SecurityCapability @relation(fields: [capabilityId], references: [id], onDelete: Cascade)
+  supported    Boolean            @default(true)
+  enabled      Boolean            @default(false)
+
+  @@unique([productId, capabilityId])
+}
+
+// GREEN verified effective | AMBER partial | RED missing/ineffective | GRAY not applicable | BLUE unknown/awaiting evidence
+model CoverageCell {
+  id           String             @id @default(cuid())
+  assetId      String
+  capabilityId String
+  asset        Asset              @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  capability   SecurityCapability @relation(fields: [capabilityId], references: [id], onDelete: Cascade)
+  status       String
+  productId    String?
+  product      SecurityProduct?   @relation(fields: [productId], references: [id])
+  evidenceId   String?
+  evidence     Evidence?          @relation(fields: [evidenceId], references: [id])
+  note         String?
+  naJustification String?
+  ownerName    String?
+  updatedAt    DateTime           @updatedAt
+
+  @@unique([assetId, capabilityId])
+  @@index([status])
+}
+
+// ───────────── Frameworks, controls, obligations ─────────────
+
+model Framework {
+  id            String                 @id @default(cuid())
+  code          String                 @unique
+  name          String
+  version       String
+  category      String // GOVERNANCE | COMPLIANCE | TECHNICAL | AI | RESILIENCE | PROFESSIONAL
+  jurisdiction  String
+  effectiveDate DateTime?
+  reviewDate    DateTime?
+  licence       String // PUBLIC | LICENSED | PROPRIETARY
+  inCorpus      Boolean                @default(false) // full text indexed for citation
+  sourceNote    String?
+  requirements  FrameworkRequirement[]
+}
+
+model FrameworkRequirement {
+  id          String           @id @default(cuid())
+  frameworkId String
+  framework   Framework        @relation(fields: [frameworkId], references: [id], onDelete: Cascade)
+  ref         String
+  title       String
+  summary     String?
+  applicable  Boolean          @default(true)
+  mappings    ControlMapping[]
+  obligations RegulatoryObligation[]
+
+  @@unique([frameworkId, ref])
+}
+
+model SecurityControl {
+  id             String                  @id @default(cuid())
+  code           String                  @unique
+  name           String
+  domain         String
+  description    String
+  capabilityId   String?
+  capability     SecurityCapability?     @relation(fields: [capabilityId], references: [id])
+  mappings       ControlMapping[]
+  implementations ControlImplementation[]
+  assessments    ControlAssessment[]
+}
+
+model ControlMapping {
+  id            String               @id @default(cuid())
+  controlId     String
+  requirementId String
+  control       SecurityControl      @relation(fields: [controlId], references: [id], onDelete: Cascade)
+  requirement   FrameworkRequirement @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+  rationale     String?
+
+  @@unique([controlId, requirementId])
+}
+
+model ControlImplementation {
+  id            String           @id @default(cuid())
+  controlId     String
+  control       SecurityControl  @relation(fields: [controlId], references: [id], onDelete: Cascade)
+  assetId       String?
+  asset         Asset?           @relation(fields: [assetId], references: [id])
+  productId     String?
+  product       SecurityProduct? @relation(fields: [productId], references: [id])
+  status        String // IMPLEMENTED | PARTIAL | NOT_IMPLEMENTED
+  effectiveness String // EFFECTIVE | PARTIALLY_EFFECTIVE | INEFFECTIVE | NOT_TESTED
+}
+
+model ControlAssessment {
+  id         String          @id @default(cuid())
+  controlId  String
+  control    SecurityControl @relation(fields: [controlId], references: [id], onDelete: Cascade)
+  assessedAt DateTime
+  result     String // PASS | FAIL | PARTIAL | NO_EVIDENCE
+  assessor   String
+  evidenceId String?
+  evidence   Evidence?       @relation(fields: [evidenceId], references: [id])
+  notes      String?
+}
+
+model RegulatoryObligation {
+  id            String                @id @default(cuid())
+  code          String                @unique
+  title         String
+  source        String // e.g. "BSP MORB 2023" or "RA 10173"
+  citation      String // e.g. "MORB Sec. 148; App. 75"
+  requirementId String?
+  requirement   FrameworkRequirement? @relation(fields: [requirementId], references: [id])
+  ownerName     String
+  status        String // COMPLIANT | PARTIAL | NON_COMPLIANT | NOT_ASSESSED
+  evidenceStatus String // AVAILABLE | MISSING | EXPIRED
+  lastAssessedAt DateTime?
+}
+
+model Evidence {
+  id           String              @id @default(cuid())
+  code         String              @unique
+  title        String
+  kind         String // CONFIG_EXPORT | REPORT | SCREENSHOT | POLICY | TEST_RESULT | ATTESTATION
+  collectedAt  DateTime
+  expiresAt    DateTime?
+  verified     Boolean             @default(false)
+  departmentCode String
+  documentId   String?
+  document     Document?           @relation(fields: [documentId], references: [id])
+  findingLinks FindingEvidence[]
+  cells        CoverageCell[]
+  assessments  ControlAssessment[]
+}
+
+// ───────────── Findings, vulnerabilities, incidents ─────────────
+
+model Finding {
+  id                String           @id @default(cuid())
+  code              String           @unique
+  title             String
+  description       String
+  domain            String
+  classification    String // MISSING_CONTROL | PARTIAL_IMPLEMENTATION | INEFFECTIVE_CONTROL | MISCONFIGURATION | VISIBILITY_GAP | PROCESS_GAP | GOVERNANCE_GAP | TECHNOLOGY_GAP | STAFFING_GAP | EVIDENCE_GAP | UNKNOWN
+  verification      String // VERIFIED | EVIDENCE_GAP
+  businessImpact    String
+  severity          String // CRITICAL | HIGH | MEDIUM | LOW
+  businessServiceId String?
+  businessService   BusinessService? @relation(fields: [businessServiceId], references: [id])
+  riskOwnerId       String?
+  riskOwner         User?            @relation("FindingRiskOwner", fields: [riskOwnerId], references: [id])
+  technicalOwnerId  String?
+  technicalOwner    User?            @relation("FindingTechOwner", fields: [technicalOwnerId], references: [id])
+  regulatoryRefs    String[]
+  recommendation    String
+  effortDays        Int
+  dueDate           DateTime
+  status            String // OPEN | IN_PROGRESS | RISK_ACCEPTED | REMEDIATED | VALIDATED | CLOSED
+  validation        String
+  source            String           @default("ASSESSMENT") // ASSESSMENT | AGENT | AUDIT | SCAN
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  assets            FindingAsset[]
+  evidence          FindingEvidence[]
+  tasks             RemediationTask[]
+  acceptances       RiskAcceptance[]
+
+  @@index([severity, status])
+}
+
+model FindingAsset {
+  findingId String
+  assetId   String
+  finding   Finding @relation(fields: [findingId], references: [id], onDelete: Cascade)
+  asset     Asset   @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@id([findingId, assetId])
+}
+
+model FindingEvidence {
+  findingId  String
+  evidenceId String
+  finding    Finding  @relation(fields: [findingId], references: [id], onDelete: Cascade)
+  evidence   Evidence @relation(fields: [evidenceId], references: [id], onDelete: Cascade)
+
+  @@id([findingId, evidenceId])
+}
+
+model Vulnerability {
+  id             String     @id @default(cuid())
+  code           String     @unique
+  title          String
+  cve            String?
+  cvss           Float
+  epss           Float
+  kev            Boolean    @default(false)
+  severity       String
+  assetId        String
+  asset          Asset      @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  departmentId   String // remediating team
+  department     Department @relation(fields: [departmentId], references: [id])
+  jiraKey        String?
+  status         String // OPEN | IN_PROGRESS | REMEDIATED | VERIFIED | RISK_EXCEPTION | REOPENED
+  detectedAt     DateTime
+  slaDueAt       DateTime
+  remediatedAt   DateTime?
+  verifiedAt     DateTime?
+  reopenedCount  Int        @default(0)
+  rootCause      String? // e.g. CHANGE_FREEZE | VENDOR_PATCH_UNAVAILABLE | OWNER_UNCLEAR | TESTING_BACKLOG | LEGACY_SYSTEM
+  recurrenceKey  String? // groups recurring findings (same weakness on same asset class)
+  priorityScore  Float      @default(0)
+  source         String     @default("SCANNER")
+
+  @@index([status, slaDueAt])
+  @@index([departmentId])
+}
+
+model Incident {
+  id                String           @id @default(cuid())
+  code              String           @unique
+  title             String
+  category          String
+  severity          String
+  status            String // OPEN | CONTAINED | RESOLVED | CLOSED
+  detectedAt        DateTime
+  containedAt       DateTime?
+  resolvedAt        DateTime?
+  businessServiceId String?
+  businessService   BusinessService? @relation(fields: [businessServiceId], references: [id])
+  lead              String
+  summary           String
+  reportableToBsp   Boolean          @default(false)
+}
+
+model ThreatIntel {
+  id          String   @id @default(cuid())
+  title       String
+  source      String
+  severity    String
+  actor       String?
+  techniques  String[]
+  relevant    Boolean  @default(true)
+  publishedAt DateTime
+  summary     String
+}
+
+model DetectionCoverage {
+  id          String @id @default(cuid())
+  technique   String @unique // MITRE ATT&CK technique id
+  name        String
+  tactic      String
+  status      String // COVERED | PARTIAL | NOT_COVERED
+  ruleCount   Int
+  dataSource  String
+}
+
+model SecurityTest {
+  id            String   @id @default(cuid())
+  code          String   @unique
+  name          String
+  testType      String // PENTEST | RED_TEAM | VAPT | API_TEST | CONFIG_REVIEW
+  target        String
+  performedAt   DateTime
+  provider      String
+  status        String // PLANNED | IN_PROGRESS | REPORTED | RETEST_PENDING | CLOSED
+  findingsCount Int
+  criticalCount Int
+}
+
+// ───────────── Risk and governance ─────────────
+
+model Risk {
+  id                   String           @id @default(cuid())
+  code                 String           @unique
+  title                String
+  description          String
+  category             String
+  inherentLikelihood   Int
+  inherentImpact       Int
+  inherentScore        Int
+  existingControls     String
+  controlEffectiveness String // EFFECTIVE | PARTIALLY_EFFECTIVE | INEFFECTIVE
+  residualLikelihood   Int
+  residualImpact       Int
+  residualScore        Int
+  targetScore          Int
+  appetite             String // LOW | MODERATE | HIGH
+  treatment            String // MITIGATE | ACCEPT | TRANSFER | AVOID
+  status               String // OPEN | MONITORING | CLOSED
+  ownerId              String
+  owner                User             @relation("RiskOwner", fields: [ownerId], references: [id])
+  departmentId         String
+  department           Department       @relation(fields: [departmentId], references: [id])
+  businessServiceId    String?
+  businessService      BusinessService? @relation(fields: [businessServiceId], references: [id])
+  reviewDate           DateTime
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+  acceptances          RiskAcceptance[]
+  history              RiskHistory[]
+
+  @@index([residualScore])
+}
+
+model RiskHistory {
+  id            String   @id @default(cuid())
+  riskId        String
+  risk          Risk     @relation(fields: [riskId], references: [id], onDelete: Cascade)
+  residualScore Int
+  changedBy     String
+  note          String?
+  createdAt     DateTime @default(now())
+}
+
+// Workflow: SUBMITTED → SECURITY_REVIEW → RISK_REVIEW → BUSINESS_APPROVAL → APPROVED | REJECTED → PERIODIC_REVIEW → EXPIRED | CLOSED
+model RiskAcceptance {
+  id                   String         @id @default(cuid())
+  code                 String         @unique
+  riskId               String?
+  risk                 Risk?          @relation(fields: [riskId], references: [id])
+  findingId            String?
+  finding              Finding?       @relation(fields: [findingId], references: [id])
+  requesterId          String
+  requester            User           @relation("AcceptanceRequester", fields: [requesterId], references: [id])
+  businessOwnerId      String
+  businessOwner        User           @relation("AcceptanceBusinessOwner", fields: [businessOwnerId], references: [id])
+  justification        String
+  compensatingControls String
+  expiresAt            DateTime
+  status               String
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+}
+
+model ApprovalStep {
+  id         String   @id @default(cuid())
+  entityType String // RISK_ACCEPTANCE | REPORT | INVESTMENT | AGENT_RECOMMENDATION
+  entityId   String
+  stage      String
+  approverId String
+  approver   User     @relation(fields: [approverId], references: [id])
+  decision   String // APPROVE | REJECT | RETURN
+  comment    String?
+  decidedAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+}
+
+model RemediationTask {
+  id             String    @id @default(cuid())
+  code           String    @unique
+  title          String
+  description    String?
+  sourceType     String // FINDING | VULNERABILITY | AUDIT | AGENT | ARCHITECTURE_REVIEW
+  sourceRef      String?
+  findingId      String?
+  finding        Finding?  @relation(fields: [findingId], references: [id])
+  assigneeId     String?
+  assignee       User?     @relation(fields: [assigneeId], references: [id])
+  dueDate        DateTime
+  status         String // OPEN | IN_PROGRESS | DONE | CANCELLED
+  createdByAgent Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+}
+
+model AuditFinding {
+  id           String     @id @default(cuid())
+  code         String     @unique
+  title        String
+  auditName    String
+  auditorType  String // INTERNAL | EXTERNAL | BSP_EXAMINATION
+  severity     String
+  status       String // OPEN | IN_PROGRESS | PENDING_VALIDATION | CLOSED | OVERDUE
+  issuedAt     DateTime
+  dueDate      DateTime
+  ownerName    String
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id])
+  regulatoryRef String?
+  repeatFinding Boolean   @default(false)
+}
+
+model Policy {
+  id           String   @id @default(cuid())
+  code         String   @unique
+  title        String
+  version      String
+  ownerName    String
+  status       String // APPROVED | DRAFT | UNDER_REVIEW | EXPIRED
+  approvedAt   DateTime?
+  nextReviewAt DateTime
+  exceptions   Int      @default(0)
+}
+
+model DataProcessingActivity {
+  id               String   @id @default(cuid())
+  code             String   @unique
+  name             String
+  dataCategories   String[]
+  sensitivePI      Boolean  @default(false)
+  lawfulBasis      String
+  piaStatus        String // COMPLETED | DUE | NOT_STARTED
+  retention        String
+  thirdPartySharing Boolean @default(false)
+  ownerName        String
+}
+
+model BcpPlan {
+  id                String           @id @default(cuid())
+  code              String           @unique
+  businessServiceId String
+  businessService   BusinessService  @relation(fields: [businessServiceId], references: [id])
+  rtoHours          Int
+  rpoHours          Int
+  lastTestedAt      DateTime?
+  testResult        String // PASSED | PARTIAL | FAILED | NOT_TESTED
+  nextTestDue       DateTime
+}
+
+model AiUseCase {
+  id                 String  @id @default(cuid())
+  code               String  @unique
+  name               String
+  businessOwner      String
+  model              String
+  riskTier           String // HIGH | MEDIUM | LOW
+  dataClassification String
+  governanceStatus   String // ASSESSED | IN_REVIEW | UNASSESSED
+  guardrails         Boolean @default(false)
+  humanOversight     Boolean @default(false)
+}
+
+model MaturityAssessment {
+  id           String      @id @default(cuid())
+  domain       String
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id])
+  current      Int? // null = Unknown (insufficient evidence)
+  target       Int
+  assessedAt   DateTime
+  evidenceNote String
+  improvement  String
+  ownerName    String
+  targetDate   DateTime
+}
+
+// ───────────── Finance and strategy ─────────────
+
+model BudgetLine {
+  id           String     @id @default(cuid())
+  fiscalYear   Int
+  category     String // PRODUCTS | PERSONNEL | PROFESSIONAL_SERVICES | TRAINING | CLOUD_SECURITY | RENEWALS
+  plannedPhp   Decimal    @db.Decimal(14, 2)
+  actualPhp    Decimal    @db.Decimal(14, 2)
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id])
+
+  @@unique([fiscalYear, category, departmentId])
+}
+
+model Investment {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  title       String
+  status      String // PROPOSED | IN_REVIEW | APPROVED | REJECTED
+  option      String // A_MAINTAIN | B_OPTIMIZE | C_PEOPLE_PROCESS | D_NEW_TECH
+  amountPhp   Decimal  @db.Decimal(14, 2)
+  problem     String
+  gapFindingCode String?
+  // Financial inputs supplied by humans; nullable means "not provided" (never invented)
+  slePhp      Decimal? @db.Decimal(14, 2)
+  aroBefore   Float?
+  aroAfter    Float?
+  tco3yPhp    Decimal? @db.Decimal(14, 2)
+  proposal    Json?
+  createdAt   DateTime @default(now())
+  roadmap     RoadmapItem[]
+}
+
+model RoadmapItem {
+  id           String      @id @default(cuid())
+  title        String
+  theme        String
+  year         Int
+  quarter      Int
+  status       String // PLANNED | IN_PROGRESS | DONE | AT_RISK
+  progress     Int
+  ownerName    String
+  investmentId String?
+  investment   Investment? @relation(fields: [investmentId], references: [id])
+}
+
+model MetricSnapshot {
+  id           String      @id @default(cuid())
+  metric       String
+  period       DateTime // first day of month
+  value        Float
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id])
+
+  @@unique([metric, period, departmentId])
+  @@index([metric, period])
+}
+
+// ───────────── Knowledge base and AI ─────────────
+
+model Document {
+  id             String          @id @default(cuid())
+  title          String
+  source         String // UPLOAD | CORPUS | INTEGRATION
+  citationPrefix String? // e.g. "MORB 2023" or "RA 10173"
+  version        Int             @default(1)
+  classification String // PUBLIC | INTERNAL | CONFIDENTIAL | RESTRICTED
+  departmentId   String?
+  department     Department?     @relation(fields: [departmentId], references: [id])
+  ownerId        String?
+  owner          User?           @relation(fields: [ownerId], references: [id])
+  mime           String
+  sha256         String          @unique
+  sizeBytes      Int
+  expiresAt      DateTime?
+  createdAt      DateTime        @default(now())
+  chunks         DocumentChunk[]
+  evidence       Evidence[]
+}
+
+model DocumentChunk {
+  id         String                 @id @default(cuid())
+  documentId String
+  document   Document               @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  ordinal    Int
+  sectionRef String? // e.g. "Sec. 148" or "App. 75 §3.2" or "RA 10173 Sec. 20"
+  heading    String?
+  content    String
+  tokens     Int
+  embedding  Unsupported("vector(384)")?
+  tsv        Unsupported("tsvector")? // generated column, see migration 0002
+  flagged    Boolean                @default(false) // contains instruction-like text (prompt-injection heuristic)
+
+  @@index([documentId])
+  @@index([sectionRef])
+}
+
+model AiAgent {
+  id               String           @id @default(cuid())
+  key              String           @unique
+  ordinal          Int
+  name             String
+  role             String
+  responsibilities String[]
+  systemPrompt     String
+  knowledgeSources String[]
+  dataSources      String[]
+  tools            String[]
+  permissions      Json // { readOnly: true, canCreateTasks: false, ... }
+  enabled          Boolean          @default(true)
+  graded           Boolean          @default(false) // part of the evaluated capstone core
+  executions       AgentExecution[]
+  findings         AgentFinding[]
+}
+
+model AiConversation {
+  id        String          @id @default(cuid())
+  userId    String
+  user      User            @relation(fields: [userId], references: [id])
+  title     String
+  agentKey  String
+  saved     Boolean         @default(false)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  messages  AiMessage[]
+  executions AgentExecution[]
+}
+
+model AiMessage {
+  id             String         @id @default(cuid())
+  conversationId String
+  conversation   AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String // user | assistant
+  content        String
+  payload        Json? // structured answer: findings, citations, label
+  executionId    String?
+  createdAt      DateTime       @default(now())
+}
+
+model AgentExecution {
+  id             String          @id @default(cuid())
+  agentId        String
+  agent          AiAgent         @relation(fields: [agentId], references: [id])
+  parentId       String? // orchestrator execution that spawned this review
+  conversationId String?
+  conversation   AiConversation? @relation(fields: [conversationId], references: [id])
+  userId         String
+  user           User            @relation(fields: [userId], references: [id])
+  input          String
+  status         String // QUEUED | RUNNING | SUCCEEDED | FAILED | PENDING_APPROVAL | BLOCKED
+  provider       String
+  model          String
+  promptVariant  String          @default("C")
+  startedAt      DateTime        @default(now())
+  finishedAt     DateTime?
+  latencyMs      Int?
+  tokensIn       Int             @default(0)
+  tokensOut      Int             @default(0)
+  costUsd        Float           @default(0)
+  trace          Json            @default("[]")
+  error          String?
+  findings       AgentFinding[]
+
+  @@index([agentId, startedAt])
+}
+
+model AgentFinding {
+  id             String         @id @default(cuid())
+  executionId    String
+  execution      AgentExecution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+  agentId        String
+  agent          AiAgent        @relation(fields: [agentId], references: [id])
+  title          String
+  label          String // CONFIRMED | SUSPECTED | UNKNOWN | NOT_APPLICABLE
+  severity       String
+  detail         String
+  citations      Json // [{ kind: "regulation"|"record", ref, chunkId?, entity?, id? }]
+  recommendation String
+  approvalStatus String         @default("PENDING") // PENDING | APPROVED | REJECTED
+  taskCode       String?
+  createdAt      DateTime       @default(now())
+}
+
+model Report {
+  id            String   @id @default(cuid())
+  code          String   @unique
+  reportType    String
+  title         String
+  status        String // DRAFT | IN_REVIEW | APPROVED
+  content       Json
+  createdById   String
+  createdBy     User     @relation("ReportCreator", fields: [createdById], references: [id])
+  approvedById  String?
+  approvedBy    User?    @relation("ReportApprover", fields: [approvedById], references: [id])
+  createdAt     DateTime @default(now())
+  approvedAt    DateTime?
+}
+
+// ───────────── Platform operations ─────────────
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  link      String?
+  severity  String   @default("INFO")
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id])
+  action     String
+  entityType String
+  entityId   String?
+  detail     Json     @default("{}")
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Integration {
+  id            String    @id @default(cuid())
+  key           String    @unique
+  name          String
+  category      String
+  mode          String    @default("READ_ONLY")
+  status        String // MOCK | CONFIGURED | NOT_CONFIGURED | ERROR
+  lastSyncAt    DateTime?
+  recordsSynced Int       @default(0)
+  dataQuality   Int? // 0..100
+  message       String?
+}
+
+model SlaPolicy {
+  id              String   @id @default(cuid())
+  severity        String   @unique
+  days            Int
+  calendar        String // BUSINESS | CALENDAR
+  startEvent      String // DETECTED | TRIAGED | ASSIGNED
+  pauseConditions String[]
+  reopenResets    Boolean  @default(true)
+  validationRule  String
+  updatedAt       DateTime @updatedAt
+}
+
+model WorkflowConfig {
+  id         String   @id @default(cuid())
+  key        String   @unique
+  name       String
+  stages     String[]
+  rules      Json
+  updatedAt  DateTime @updatedAt
+}
+
+model SystemSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
