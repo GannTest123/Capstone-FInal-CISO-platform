@@ -19,7 +19,7 @@ Trust boundaries: browser ↔ app server; app server ↔ Postgres; app server �
 | # | Threat (STRIDE / LLM) | Control in Phase 1 | Residual / gap |
 |---|---|---|---|
 | T1 | Spoofing: stolen or forged session | HS256-signed JWT, httpOnly, SameSite=Lax, 8 h expiry, `SESSION_SECRET` ≥ 32 chars enforced; `proxy.ts` gate on every route | No refresh-token rotation or server-side revocation list |
-| T2 | Credential stuffing on login | Rate limit per IP+email, constant-time bcrypt comparison with a dummy hash for unknown users, audited failures | Rate limiter is in-memory (single instance) |
+| T2 | Credential stuffing on login | Rate limit per IP+email, constant-time bcrypt comparison with a dummy hash for unknown users, audited failures | Limits are per IP and email, so a distributed attack is only slowed |
 | T3 | Elevation: user calls a server action or URL outside their role | `requirePage(perm)` on every page, `requireUser(perm)` on every action and route handler, department scope in queries | None known; covered by RBAC unit tests |
 | T4 | Self-approval / collusion | `canTransitionAcceptance` blocks requesters; named business owner only; report author cannot approve; vulnerability verifier must differ from remediator; admins cannot hold approval permissions | Two colluding users with the right roles can still approve |
 | T5 | Tampering: forged form fields | zod schemas on every action; state transitions checked against allowed flow | — |
@@ -30,7 +30,7 @@ Trust boundaries: browser ↔ app server; app server ↔ Postgres; app server �
 | T10 | Hallucinated regulation or numbers (LLM09) | Numbers only from tools (`score_risk`, `calc_ale_rosi`, queries); Audit Challenger removes citations that were not retrieved and downgrades unsupported findings to UNKNOWN; abstention when evidence is weak | Challenger checks provenance, not semantic correctness (see limitation L3 in PROJECT_STATUS) |
 | T11 | Excessive agency (LLM06) | All tools are read-only; consequential requests (accept risk, close finding, contact regulator, buy) return ESCALATE; tasks only after human approval | — |
 | T12 | Sensitive data to the model (LLM02) | PII masked (email, PH mobile, Luhn-valid cards, TIN, SSS, account numbers) before storage and before the model sees it | Regex-based masking |
-| T13 | Unbounded consumption (LLM10) | Max 8 tool calls per run, one delegation level, chat rate limit, token and cost logged per execution | No per-user budget cap yet |
+| T13 | Unbounded consumption (LLM10) | Max 8 tool calls per run, one delegation level, chat rate limit, token and cost logged per execution | On a real model, a daily cap on agent runs for all users together (`AI_DAILY_LIMIT`); no per-user cap yet |
 | T14 | Malicious upload | Extension allow-list, size limit, PDF text extracted by `pdftotext` in a temp dir with a timeout, classification permission check | No antivirus scanning |
 | T15 | CSV / formula injection in exports | Cells starting with `= + - @` prefixed with `'` in CSV and XLSX (unit tested) | — |
 | T16 | XSS / clickjacking | React escaping, CSP `default-src 'self'`, `frame-ancestors 'none'`, `X-Content-Type-Options`, `Referrer-Policy`, HSTS in production | CSP allows `'unsafe-inline'` scripts (nonces planned) |
@@ -47,7 +47,7 @@ Trust boundaries: browser ↔ app server; app server ↔ Postgres; app server �
 ## 4. Known gaps (tracked in PROJECT_STATUS.md)
 
 1. CSP uses `'unsafe-inline'` for scripts; move to per-request nonces.
-2. Rate limiting is in-memory; move to Redis for multi-instance deployments.
+2. Rate limits are fixed-window counters in Postgres, shared by all instances; they do not stop distributed attacks.
 3. OIDC / Entra ID SSO is not implemented.
 4. Integrations are mock adapters over seeded data; no live connectors.
 5. Hash embeddings in the container; use `EMBEDDING_PROVIDER=local` or Bedrock for semantic retrieval.

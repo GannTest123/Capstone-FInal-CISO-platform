@@ -15,7 +15,7 @@ export async function login(_prev: { error?: string } | undefined, form: FormDat
   const parsed = LoginSchema.safeParse({ email: form.get("email"), password: form.get("password") });
   if (!parsed.success) return { error: "Enter a valid email and password." };
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
-  const rl = rateLimit(`login:${ip}:${parsed.data.email}`, 5, 60_000);
+  const rl = await rateLimit(`login:${ip}:${parsed.data.email}`, 5, 60_000);
   if (!rl.ok) return { error: `Too many attempts. Try again in ${Math.ceil(rl.retryAfterMs / 1000)}s.` };
   const user = await prisma.user.findUnique({ where: { email: parsed.data.email } });
   // Compare against a dummy hash when the user doesn't exist, so timing doesn't reveal accounts.

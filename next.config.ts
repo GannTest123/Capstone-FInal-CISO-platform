@@ -23,6 +23,9 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   serverExternalPackages: ["pg", "@prisma/adapter-pg", "exceljs", "pptxgenjs", "@huggingface/transformers"],
   poweredByHeader: false,
+  experimental: { serverActions: { bodySizeLimit: "16mb" } }, // knowledge base uploads; the app enforces its own limit
+  // The optional local embedding model ships native binaries far above Vercel's 250 MB function limit.
+  ...(process.env.VERCEL ? { outputFileTracingExcludes: { "/*": ["node_modules/onnxruntime-node/**", "node_modules/onnxruntime-web/**", "node_modules/@huggingface/**", "corpus/**"] } } : {}),
   async headers() {
     return [{
       source: "/:path*",

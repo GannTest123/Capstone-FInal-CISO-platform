@@ -4,6 +4,7 @@ import { Card, PageHeader, Stat, StatGrid, Badge, Notice, input, label, btnPrima
 import { DataTable } from "@/components/ui/data-table";
 import { ActionForm } from "@/components/ui/action-form";
 import { uploadDocument } from "@/app/actions/kb";
+import { MAX_UPLOAD_MB } from "@/server/rag/ingest";
 import { retrieve, getSection, type RetrievedChunk } from "@/server/rag/retrieve";
 import { accessScope } from "@/server/ai/tools";
 import { allowedClassifications, can } from "@/lib/rbac";
@@ -58,7 +59,7 @@ export default async function KnowledgeBase({ searchParams }: PageProps<"/intell
           columns={[{ key: "title", label: "Title" }, { key: "source", label: "Source", type: "badge", filter: true }, { key: "prefix", label: "Citation prefix" }, { key: "version", label: "Ver", type: "number" }, { key: "classification", label: "Class.", type: "badge", filter: true }, { key: "dept", label: "Dept", filter: true }, { key: "owner", label: "Owner" }, { key: "chunks", label: "Chunks", type: "number" }, { key: "size", label: "KB", type: "number" }, { key: "expires", label: "Expires", type: "date" }, { key: "sha", label: "SHA-256", type: "mono" }]} />
       </Card>
       {can(user, "kb:upload") ? (
-        <Card title="Upload a document" subtitle="PDF, DOCX, XLSX, CSV, Markdown, text or JSON up to 15 MB. Duplicate content is detected by SHA-256; same title creates a new version.">
+        <Card title="Upload a document" subtitle={`PDF, DOCX, XLSX, CSV, Markdown, text or JSON up to ${MAX_UPLOAD_MB} MB. Duplicate content is detected by SHA-256; same title creates a new version.`}>
           <ActionForm action={uploadDocument} submit="Upload and index">
             <div className="grid gap-2 md:grid-cols-4">
               <div className="md:col-span-2"><label className={label} htmlFor="title">Title</label><input id="title" name="title" required minLength={3} className={input} /></div>

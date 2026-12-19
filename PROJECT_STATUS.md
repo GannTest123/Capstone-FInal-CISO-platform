@@ -55,7 +55,7 @@ Phase 1 is functionally complete in mock mode. All 45 navigation pages work agai
 3. **Relevance vs provenance:** the Audit Challenger confirms that a citation was retrieved, not that it is relevant. Example: an examination-readiness answer quoted MORB Sec. 143.
 4. **R22 regression:** "breach" synonym expansion (added to fix S19) now misroutes the RA 10173 Sec. 30 question.
 5. **Multi-section questions** (R07, R24) under-retrieve with k = 6.
-6. **Security gaps:** CSP `'unsafe-inline'` scripts, in-memory rate limiter, no OIDC, audit log not tamper-evident, no upload malware scan (see `docs/03-security.md`).
+6. **Security gaps:** CSP `'unsafe-inline'` scripts, no OIDC, audit log not tamper-evident, no upload malware scan (see `docs/03-security.md`).
 7. **Dev-only quirk:** with Turbopack, the very first request to a newly added route can 404; the next request succeeds. Not seen in production builds.
 8. Report codes are generated from a row count, so two reports created at the same instant could collide (unique constraint rejects the second); acceptable for the demo.
 

@@ -9,20 +9,23 @@ import path from "node:path";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { chunkText, looksLikeInjection, type ChunkProfile } from "./chunk";
 import { embed, toPgVector } from "./embed";
+import { pdfTextJs } from "./pdf";
 
 const run = promisify(execFile);
-export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
+// Vercel rejects request bodies above 4.5 MB.
+export const MAX_UPLOAD_MB = process.env.VERCEL ? 4 : 15;
+export const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
 export const ALLOWED_MIME: Record<string, string> = {
   "application/pdf": "pdf", "text/plain": "txt", "text/markdown": "md", "text/csv": "csv", "application/json": "json",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
 };
 
-/** Extract plain text. PDFs use poppler's pdftotext in a temp dir with a timeout; DOCX/XLSX use pure-JS readers. */
+/** Extract plain text. PDFs use poppler's pdftotext in a temp dir with a timeout, or a JavaScript reader where poppler is not installed; DOCX/XLSX use pure-JS readers. */
 export async function extractText(buf: Buffer, mime: string): Promise<string> {
   const kind = ALLOWED_MIME[mime];
   if (!kind) throw new Error(`Unsupported file type: ${mime}`);
-  if (buf.length > MAX_UPLOAD_BYTES) throw new Error("File exceeds 15 MB limit");
+  if (buf.length > MAX_UPLOAD_BYTES) throw new Error(`File exceeds ${MAX_UPLOAD_MB} MB limit`);
   if (kind === "pdf") {
     if (buf.subarray(0, 5).toString() !== "%PDF-") throw new Error("File content is not a PDF");
     const dir = await mkdtemp(path.join(tmpdir(), "kb-"));
@@ -31,6 +34,9 @@ export async function extractText(buf: Buffer, mime: string): Promise<string> {
       await writeFile(f, buf);
       const { stdout } = await run("pdftotext", ["-layout", "-enc", "UTF-8", f, "-"], { timeout: 60_000, maxBuffer: 64 * 1024 * 1024 });
       return stdout;
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+      return await pdfTextJs(buf);
     } finally { await rm(dir, { recursive: true, force: true }); }
   }
   if (kind === "docx") {
