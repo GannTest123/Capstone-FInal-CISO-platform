@@ -88,6 +88,7 @@ Keys are read only on the server; nothing is sent to the browser. For better ret
 - [docs/02-architecture.md](docs/02-architecture.md): system, data model (ERD), agent architecture, navigation map
 - [docs/03-security.md](docs/03-security.md): threat model, security architecture, known gaps
 - [docs/04-roadmap.md](docs/04-roadmap.md): phases
+- [docs/deployment.md](docs/deployment.md): hosting on Vercel and Supabase
 - [docs/evaluation/README.md](docs/evaluation/README.md): capstone evidence (before/after, debugged failure, prompt comparison)
 
 ## Content and licensing

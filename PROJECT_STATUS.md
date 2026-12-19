@@ -4,7 +4,7 @@ Last updated: 2026-12-19. Phase 1 (capstone build). All data synthetic.
 
 ## Summary
 
-Phase 1 is functionally complete. All 45 navigation pages work against a seeded Postgres database, every dashboard number is computed from records, and the AI Deputy CISO answers with citations and traces. The real-model evaluation is done on gpt-4o-mini (course Vocareum gateway): prompt variant B chosen, agents 14/21 → 17/21 after two rounds of fixes, abstention on unanswerable questions 0% → 100% (see `docs/evaluation/README.md`, section 0). Hosting changes for Vercel + Supabase are on the `vercel-hosting` branch.
+Phase 1 is functionally complete. All 45 navigation pages work against a seeded Postgres database, every dashboard number is computed from records, and the AI Deputy CISO answers with citations and traces. The real-model evaluation is done on gpt-4o-mini (course Vocareum gateway): prompt variant B chosen, agents 14/21 → 17/21 after two rounds of fixes, abstention on unanswerable questions 0% → 100% (see `docs/evaluation/README.md`, section 0). Hosting changes for Vercel + Supabase are included (see `docs/deployment.md`).
 
 ## Checks (2026-12-19)
 
@@ -12,7 +12,7 @@ Phase 1 is functionally complete. All 45 navigation pages work against a seeded 
 |---|---|
 | `npm run typecheck` | Pass |
 | `npm run lint` | Pass (1 warning: TanStack Table is skipped by the React Compiler, expected) |
-| `npm test` | 39/39 pass (risk maths, RBAC and separation of duties, guardrails, Audit Challenger, consolidation, chunking, export formula guard) |
+| `npm test` | 43/43 pass (risk maths, RBAC and separation of duties, guardrails, Audit Challenger, consolidation, chunking, export formula guard) |
 | `npm run build` | Pass (all routes dynamic) |
 | Page smoke test | All 45 pages and detail routes return 200 for the CISO; admin pages for the admin |
 | RBAC | SOC Analyst redirected from budget, vulnerabilities, risk register, admin; auditor read-only and blocked from admin; board limited to executive pages |
@@ -43,7 +43,7 @@ Phase 1 is functionally complete. All 45 navigation pages work against a seeded 
 |---|---|
 | Manual check of the LLM judge (5 judged items) | Gann scores `capstone-review/golden-set-and-judge-review.xlsx`, then re-run with `--hand-checked` |
 | Remaining agent failures S05, S08, S09, S14 | Next iteration (see evaluation README) |
-| Deploy to Vercel + Supabase | Gann creates the accounts; merge `vercel-hosting` |
+| Deploy to Vercel + Supabase | Gann creates the accounts; merge `real-model-eval` into main |
 | Review of golden answers | Gann (domain review) |
 | Semantic embeddings (`EMBEDDING_PROVIDER=local`) and re-run retrieval eval | Run on Gann's machine (Hugging Face blocked in build container) |
 | Fix R22 regression (synonym expansion) | Code change + re-run |
@@ -56,14 +56,14 @@ Phase 1 is functionally complete. All 45 navigation pages work against a seeded 
 3. **Relevance vs provenance:** the Audit Challenger confirms that a citation was retrieved, not that it is relevant. Example: an examination-readiness answer quoted MORB Sec. 143.
 4. **R22 regression:** "breach" synonym expansion (added to fix S19) now misroutes the RA 10173 Sec. 30 question.
 5. **Multi-section questions** (R07, R24) under-retrieve with k = 6.
-6. **Security gaps:** CSP `'unsafe-inline'` scripts, in-memory rate limiter, no OIDC, audit log not tamper-evident, no upload malware scan (see `docs/03-security.md`).
+6. **Security gaps:** CSP `'unsafe-inline'` scripts, no OIDC, audit log not tamper-evident, no upload malware scan (see `docs/03-security.md`).
 7. **Dev-only quirk:** with Turbopack, the very first request to a newly added route can 404; the next request succeeds. Not seen in production builds.
 8. Report codes are generated from a row count, so two reports created at the same instant could collide (unique constraint rejects the second); acceptable for the demo.
 
 ## Next steps
 
 1. Gann reviews `eval/golden-rag.json` reference answers and scores the judge sample.
-2. Merge the real-model changes and `vercel-hosting` into main, then deploy (guide: `docs/deployment.md` on that branch).
+2. Merge `real-model-eval` (includes `vercel-hosting`) into main, then deploy (guide: `docs/deployment.md`).
 3. Fix S08 (findings list) and S14 (tool-failure wording), fix R22, re-run.
 4. Confirm with the instructor that the custom evaluation script is acceptable in place of RAGAS / DeepEval, and that the Vocareum key may be used on the public site.
 5. Demo video last.

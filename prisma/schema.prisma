@@ -916,6 +916,14 @@ model WorkflowConfig {
   updatedAt  DateTime @updatedAt
 }
 
+model RateLimit {
+  key     String   @id // sha256 of the limit key
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}
+
 model SystemSetting {
   key       String   @id
   value     Json

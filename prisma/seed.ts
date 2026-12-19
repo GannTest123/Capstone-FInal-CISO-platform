@@ -24,6 +24,9 @@ const daysAgo = (d: number) => new Date(NOW.getTime() - d * 86400000);
 const daysAhead = (d: number) => new Date(NOW.getTime() + d * 86400000);
 
 async function main() {
+  // Seeding erases the target database, and the default password is public: never use it on a hosted one.
+  const host = new URL(process.env.DATABASE_URL!).hostname;
+  if (!["localhost", "127.0.0.1", "db"].includes(host) && (process.env.DEMO_PASSWORD ?? "").length < 12) throw new Error("Set DEMO_PASSWORD (12+ characters) before seeding a hosted database. Nothing was changed.");
   console.log("Resetting demo data…");
   // Order matters for FK constraints.
   const tables = [
@@ -57,7 +60,7 @@ async function main() {
   for (const r of ROLE_DEFS)
     role[r.key] = (await prisma.role.create({ data: { key: r.key, name: r.name, description: r.description, permissions: r.permissions, readOnly: !!r.readOnly } })).id;
 
-  const pw = await bcrypt.hash("Demo!2026", 10);
+  const pw = await bcrypt.hash(process.env.DEMO_PASSWORD || "Demo!2026", 10);
   const USERS: [string, string, string, string][] = [
     ["ciso@demo.bank", "Maria Santos (CISO)", "CISO", "CISO"],
     ["deputy@demo.bank", "Jose Reyes (Deputy CISO)", "DEPUTY_CISO", "CISO"],

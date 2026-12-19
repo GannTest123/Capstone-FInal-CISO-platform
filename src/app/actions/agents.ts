@@ -5,6 +5,7 @@ import { prisma } from "@/server/db";
 import { requireUser, audit } from "@/server/guard";
 import { rateLimit } from "@/server/ratelimit";
 import { runAgent } from "@/server/ai/orchestrator";
+import { getProvider } from "@/server/ai/providers";
 import { AGENTS } from "@/lib/agents";
 import { maskPii } from "@/server/ai/guardrails";
 
@@ -15,8 +16,13 @@ export async function askAgents(_p: unknown, form: FormData): Promise<{ ok?: boo
   const p = Ask.safeParse({ question: form.get("question"), agents: form.getAll("agents").map(String), conversationId: (form.get("conversationId") as string) || undefined });
   if (!p.success) return { error: "Ask a question and choose at least one agent (max 6)" };
   if (p.data.agents.some((k) => !AGENTS.some((a) => a.key === k))) return { error: "Unknown agent" };
-  const rl = rateLimit(`ai:${user.id}`, 20, 60_000);
+  const rl = await rateLimit(`ai:${user.id}`, 20, 60_000);
   if (!rl.ok) return { error: `Rate limit: try again in ${Math.ceil(rl.retryAfterMs / 1000)}s` };
+  // Cap on real-model runs across all users, so a public site cannot drain the AI budget.
+  if (getProvider().name !== "mock") {
+    const daily = await rateLimit("ai-daily", Number(process.env.AI_DAILY_LIMIT) || 200, 86_400_000, p.data.agents.length);
+    if (!daily.ok) return { error: `The daily AI limit for this demo has been reached. Try again in ${Math.ceil(daily.retryAfterMs / 3_600_000)}h.` };
+  }
 
   let conv = p.data.conversationId ? await prisma.aiConversation.findFirst({ where: { id: p.data.conversationId, userId: user.id } }) : null;
   if (!conv) conv = await prisma.aiConversation.create({ data: { userId: user.id, title: maskPii(p.data.question).masked.slice(0, 120), agentKey: p.data.agents.join(",") } });
