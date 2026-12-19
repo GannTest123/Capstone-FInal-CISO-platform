@@ -1,10 +1,10 @@
 # Project status
 
-Last updated: 2026-12-19. Phase 1 (capstone build). All data synthetic.
+Last updated: 2026-12-20. Phase 1 (capstone build). All data synthetic.
 
 ## Summary
 
-Phase 1 is functionally complete. All 45 navigation pages work against a seeded Postgres database, every dashboard number is computed from records, and the AI Deputy CISO answers with citations and traces. The real-model evaluation is done on gpt-4o-mini (course Vocareum gateway): prompt variant B chosen, agents 14/21 → 17/21 after two rounds of fixes, abstention on unanswerable questions 0% → 100% (see `docs/evaluation/README.md`, section 0). Hosting changes for Vercel + Supabase are included (see `docs/deployment.md`).
+Phase 1 is functionally complete. All 45 navigation pages work against a seeded Postgres database, every dashboard number is computed from records, and the AI Deputy CISO answers with citations and traces. The real-model evaluation is done on gpt-4o-mini (course Vocareum gateway): prompt variant B chosen, agents 14/21 → 17/21 after two rounds of fixes, abstention on unanswerable questions 0% → 100%. Runs v2–v4 used prompt variant C by mistake (the evaluation script's default); the final run, v4-B, uses B, the app's default, and also scores 17/21 (see `docs/evaluation/README.md`, section 0). Hosting changes for Vercel + Supabase are included (see `docs/deployment.md`).
 
 ## Checks (2026-12-19)
 
@@ -19,7 +19,7 @@ Phase 1 is functionally complete. All 45 navigation pages work against a seeded 
 | Report workflow (browser) | Deputy CISO drafts and submits; Deputy has no approve button; CISO approves; exports in PDF, DOCX, XLSX, PPTX open correctly |
 | Author self-approval (browser) | Blocked with "Separation of duties: the author cannot approve their own report" |
 | AI chat (browser) | Deputy CISO delegates to reviewers, returns cited findings, challenger line and trace |
-| Real-model evals (gpt-4o-mini) | agents-real-v4 17/21; rag-real-v4 faithfulness 74%, relevancy 83%, abstention 100%; prompts-real-run1 |
+| Real-model evals (gpt-4o-mini) | On variant B (final): agents-real-v4-B 17/21; rag-real-v4-B faithfulness 78.3%, relevancy 83.6%, context recall 83.9%, abstention 100%. Earlier runs real-v2 to real-v4 ran on variant C. Prompt comparison: prompts-real-run1 |
 | Background jobs | `npm run jobs all`: acceptance expiry, monthly KPI snapshot, 10 mock syncs succeed |
 
 ## Completed modules
@@ -42,7 +42,7 @@ Phase 1 is functionally complete. All 45 navigation pages work against a seeded 
 | Item | Needs |
 |---|---|
 | Manual check of the LLM judge (5 judged items) | Gann scores `capstone-review/golden-set-and-judge-review.xlsx`, then re-run with `--hand-checked` |
-| Remaining agent failures S05, S08, S09, S14 | Next iteration (see evaluation README) |
+| Remaining agent failures in v4-B: S05, S09, S14, S19 | Next iteration (see evaluation README) |
 | Deploy to Vercel + Supabase | Gann creates the accounts; merge `real-model-eval` into main |
 | Review of golden answers | Gann (domain review) |
 | Semantic embeddings (`EMBEDDING_PROVIDER=local`) and re-run retrieval eval | Run on Gann's machine (Hugging Face blocked in build container) |
@@ -64,6 +64,6 @@ Phase 1 is functionally complete. All 45 navigation pages work against a seeded 
 
 1. Gann reviews `eval/golden-rag.json` reference answers and scores the judge sample.
 2. Merge `real-model-eval` (includes `vercel-hosting`) into main, then deploy (guide: `docs/deployment.md`).
-3. Fix S08 (findings list) and S14 (tool-failure wording), fix R22, re-run.
+3. Fix S14 (tool-failure wording) and S19 (called get_section instead of search_regulations), fix R22, re-run.
 4. Confirm with the instructor that the custom evaluation script is acceptable in place of RAGAS / DeepEval, and that the Vocareum key may be used on the public site.
 5. Demo video last.

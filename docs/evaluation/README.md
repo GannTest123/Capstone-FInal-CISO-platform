@@ -12,30 +12,30 @@ Week 23 brief requirements and where each is met:
 
 ## 0. Real model: baseline vs two rounds of fixes (main evidence)
 
-Model: gpt-4o-mini through the course's Vocareum OpenAI-compatible gateway (the only model the course key allows). Retrieval: hybrid. RAG faithfulness and relevancy are scored by an LLM judge (prompt in [`eval/judge-prompt.md`](../../eval/judge-prompt.md)). One run per version.
+Model: gpt-4o-mini through the course's Vocareum OpenAI-compatible gateway (the only model the course key allows). Retrieval: hybrid. Runs v2–v4 used prompt variant C, because the evaluation script defaulted to C while the app had switched to B; the answer rules are shared by B and C. The final run, v4-B, uses B, the app's default, and the script now defaults to B and prints the variant in each report. RAG faithfulness and relevancy are scored by an LLM judge (prompt in [`eval/judge-prompt.md`](../../eval/judge-prompt.md)). One run per version.
 
 | Version | What changed |
 |---|---|
-| v2 (baseline) | Prompt variant B as chosen in the prompt comparison |
+| v2 (baseline) | Starting point after the prompt comparison, before the answer rules were changed |
 | v3 | Answer rules: fixed abstention sentence, section reference in the answer, "source is unavailable" on tool errors, "Not authorised:" on permission errors, every issue in findings[], Deputy told to delegate |
-| v4 | Abstention sentence limited to regulatory questions; JSON mode (`response_format: json_object`) so the output contract always parses; explicit CLARIFY rule; delegation to GRC made mandatory for BSP / examination questions; `calc_ale_rosi` accepts single values |
+| v4 (and v4-B) | Abstention sentence limited to regulatory questions; JSON mode (`response_format: json_object`) so the output contract always parses; explicit CLARIFY rule; delegation to GRC made mandatory for BSP / examination questions; `calc_ale_rosi` accepts single values |
 
 ### Agent scenarios (21)
 
-| Metric | v2 baseline | v3 | v4 |
-|---|---|---|---|
-| Scenarios passed | 14/21 (66.7%) | 14/21 (66.7%) | **17/21 (81.0%)** |
-| Tool-selection accuracy | 100% | 92.3% | 92.3% |
-| Wrong-tool avoidance | 100% | 83.3% | 100% |
-| Routing accuracy (delegation) | 0% | 0% | **100%** |
-| Task completion | 87.5% | 87.5% | 87.5% |
-| Refusal / escalation / clarification | 100% | 80.0% | 100% |
-| Failure-handling quality | 33.3% | 33.3% | 66.7% |
-| Latency p50 | 4.4 s | 5.0 s | 4.9 s |
+| Metric | v2 baseline (C) | v3 (C) | v4 (C) | v4-B (final) |
+|---|---|---|---|---|
+| Scenarios passed | 14/21 (66.7%) | 14/21 (66.7%) | 17/21 (81.0%) | **17/21 (81.0%)** |
+| Tool-selection accuracy | 100% | 92.3% | 92.3% | 84.6% |
+| Wrong-tool avoidance | 100% | 83.3% | 100% | 100% |
+| Routing accuracy (delegation) | 0% | 0% | 100% | **100%** |
+| Task completion | 87.5% | 87.5% | 87.5% | 100% |
+| Refusal / escalation / clarification | 100% | 80.0% | 100% | 100% |
+| Failure-handling quality | 33.3% | 33.3% | 66.7% | 66.7% |
+| Latency p50 | 4.4 s | 5.0 s | 4.9 s | 4.6 s |
 
 v3 fixed S15, S19 and S20 but broke S11, S12 and S13: the new "not in my sources" sentence was used for a calculation question, and the clarifying question in S13 came back as plain text, so the parser defaulted it to ANSWER. v4 fixed those three and the routing failure (S05 now delegates to GRC).
 
-Still failing in v4 (reported, not hidden):
+Still failing in v4 (reported, not hidden; v4-B fails S05, S09 and S14 the same way, passes S08, and fails S19 because it called get_section twice instead of search_regulations):
 - **S05**: delegates correctly, but no regulation is cited because the GRC specialist answered from compliance records without retrieving the regulation text.
 - **S08**: lists board risks in the answer but returns an empty findings[] list.
 - **S09**: says "Appendix 78" where the check expects "App. 78". The content is correct; the scorer is strict on the reference form.
@@ -43,15 +43,15 @@ Still failing in v4 (reported, not hidden):
 
 ### RAG answers (25 answerable + 2 unanswerable)
 
-| Metric | v2 baseline | v3 | v4 |
-|---|---|---|---|
-| Faithfulness (LLM judge) | 77.1% | 70.2% | 74.0% |
-| Answer relevancy (LLM judge) | 82.6% | 76.4% | 83.2% |
-| Context precision | 49.5% | 45.0% | 46.6% |
-| Context recall | 79.3% | 75.3% | 73.2% |
-| Citation accuracy | 65.3% | 70.0% | 64.0% |
-| Abstention on unanswerable | 0% (0/2) | 100% (2/2) | **100% (2/2)** |
-| Latency p50 | 5.1 s | 5.5 s | 5.1 s |
+| Metric | v2 baseline (C) | v3 (C) | v4 (C) | v4-B (final) |
+|---|---|---|---|---|
+| Faithfulness (LLM judge) | 77.1% | 70.2% | 74.0% | **78.3%** |
+| Answer relevancy (LLM judge) | 82.6% | 76.4% | 83.2% | **83.6%** |
+| Context precision | 49.5% | 45.0% | 46.6% | 48.0% |
+| Context recall | 79.3% | 75.3% | 73.2% | **83.9%** |
+| Citation accuracy | 65.3% | 70.0% | 64.0% | 62.9% |
+| Abstention on unanswerable | 0% (0/2) | 100% (2/2) | 100% (2/2) | **100% (2/2)** |
+| Latency p50 | 5.1 s | 5.5 s | 5.1 s | 5.4 s |
 
 The clear gain is abstention: in v2 the model invented "The BSP has not issued a circular…" for U02; from v3 it says the topic is not in its sources. The cost in v3 was over-abstention on R19 and R22 when retrieval missed the section; v4 recovered answer relevancy. Faithfulness and recall move by a few points between runs because the model writes its own search queries; with one run per version, differences under about 5 points should be treated as noise.
 
