@@ -128,6 +128,6 @@ export function getProvider(override?: string): LlmProvider {
   const p = override ?? process.env.AI_PROVIDER ?? "mock";
   if (p === "anthropic" && (process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN)) return new AnthropicProvider(process.env.ANTHROPIC_MODEL ?? "claude-opus-5-5");
   if (p === "bedrock") return new BedrockProvider(process.env.BEDROCK_MODEL ?? "anthropic.claude-opus-5-5");
-  if (p === "openai" && process.env.OPENAI_API_KEY) return new OpenAiProvider(process.env.OPENAI_MODEL || "gpt-4.1", process.env.OPENAI_API_KEY, process.env.OPENAI_BASE_URL || "https://api.openai.com/v1");
+  if (p === "openai" && process.env.OPENAI_API_KEY) return new OpenAiProvider(process.env.OPENAI_MODEL || "gpt-4o-mini", process.env.OPENAI_API_KEY, process.env.OPENAI_BASE_URL || "https://api.openai.com/v1");
   return new MockProvider();
 }
