@@ -45,14 +45,25 @@ docker compose exec app npx tsx scripts/ingest-corpus.ts
 
 ## Using a real model
 
-The app runs in **mock mode** by default: a deterministic provider that plans tool calls by rules, so every page and the evaluation harness work offline. To use Claude:
+The app runs in **mock mode** by default: a deterministic provider that plans tool calls by rules, so every page and the evaluation harness work offline.
+
+To use an OpenAI-compatible gateway (for example the course's Vocareum endpoint), set in `.env`:
+
+```bash
+AI_PROVIDER="openai"
+OPENAI_BASE_URL="https://openai.vocareum.com/v1"
+OPENAI_API_KEY="<your key>"
+OPENAI_MODEL="gpt-4o-mini"
+```
+
+When running in Docker, apply `.env` changes with `docker compose up -d`.
+
+To use Claude instead:
 
 ```bash
 ant auth login   # or set ANTHROPIC_API_KEY in .env
 # .env: AI_PROVIDER="anthropic"  ANTHROPIC_MODEL="claude-opus-5-5"
 ```
-
-To use OpenAI or an OpenAI-compatible endpoint (such as a Vocareum course key), set `AI_PROVIDER="openai"`, `OPENAI_API_KEY`, `OPENAI_BASE_URL` and `OPENAI_MODEL` in `.env`, then run `docker compose up -d`.
 
 Keys are read only on the server; nothing is sent to the browser. For better retrieval set `EMBEDDING_PROVIDER="local"` (downloads bge-small once) and re-run `npm run ingest`.
 
@@ -64,9 +75,9 @@ Keys are read only on the server; nothing is sent to the browser. For better ret
 | `npm test` | Vitest unit tests (risk maths, RBAC separation of duties, guardrails, Audit Challenger, exports) |
 | `npm run typecheck`, `npm run lint` | TypeScript and ESLint |
 | `npm run eval -- retrieval --mode hybrid --label x` | Retrieval metrics on the golden set |
-| `npm run eval -- rag --mode hybrid --label x` | RAG answer metrics (`--judge anthropic` for LLM-as-judge) |
+| `npm run eval -- rag --mode hybrid --label x` | RAG answer metrics (LLM-as-judge runs automatically with a real `--provider`) |
 | `npm run eval -- agents --label x` | 21 agent scenarios |
-| `npm run eval -- prompts --provider anthropic` | Prompt variant A/B/C comparison (needs a real model) |
+| `npm run eval -- prompts --provider openai` | Prompt variant A/B/C comparison (needs a real model; `anthropic` also works) |
 | `npm run ask -- "question"` | Ask the Deputy CISO from the terminal |
 | `npm run jobs [expire\|snapshot\|sync\|all]` | Background jobs: expire risk acceptances, monthly KPI snapshot, mock integration sync |
 

@@ -106,7 +106,7 @@ function compose(q: string, results: { name: string; input: any; result: any }[]
     switch (r.name) {
       case "search_regulations": case "get_section": {
         const items = res.results ?? res.chunks ?? [];
-        if (res.weakMatch) { lines.push(`I could not find this in my sources (BSP MORB 2023 and RA 10173). ${res.note}`); missing.push("An authoritative source covering this question"); break; }
+        if (res.weakMatch) { lines.push(`I could not find this in my sources (BSP MORB 2023 and RA 10173). ${String(res.note).replace(/\s*Say the information[^.]*\./, "")}`); missing.push("An authoritative source covering this question"); break; }
         if (!items.length) { lines.push("No matching provision was found in the BSP MORB 2023 or RA 10173 corpus."); missing.push("A regulatory source for this question"); break; }
         const top = items[0];
         const excerpt = String(top.text).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().slice(0, 420);

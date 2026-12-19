@@ -13,4 +13,4 @@ Be strict: claims not found in the retrieved context lower faithfulness even if 
 
 User message layout: `QUESTION`, `REFERENCE`, `RETRIEVED CONTEXT` (first 12,000 characters), `SYSTEM ANSWER`.
 
-Calibration: hand-check at least 20% of judged items (5 of 25) and record agreement in `docs/evaluation/README.md`. If agreement is below 80%, tighten the rubric before reporting scores.
+Calibration: hand-check at least 20% of judged items (5 of 25), record agreement in `docs/evaluation/README.md`, and pass the reviewed IDs with `--hand-checked "R03,R09,..."` so the report states it; without that flag the report says the manual review is not yet done. If agreement is below 80%, tighten the rubric before reporting scores.

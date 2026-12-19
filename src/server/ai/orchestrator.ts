@@ -50,7 +50,7 @@ export async function runAgent(opts: RunOptions): Promise<RunResult> {
   const def = AGENTS.find((a) => a.key === opts.agentKey);
   if (!def) throw new Error(`Unknown agent ${opts.agentKey}`);
   const provider = opts.provider ?? getProvider();
-  const variant = opts.variant ?? "C";
+  const variant = opts.variant ?? "B"; // B chosen on real-model evidence (docs/evaluation/prompt-comparison.md)
   const persist = opts.persist !== false;
   const t0 = Date.now();
   const trace: TraceEvent[] = [];
@@ -90,7 +90,7 @@ export async function runAgent(opts: RunOptions): Promise<RunResult> {
     let finalText = "";
     for (let it = 0; it < MAX_ITERATIONS; it++) {
       const ts = Date.now();
-      const res = await provider.create({ system, messages, tools, agentKey: def.key });
+      const res = await provider.create({ system, messages, tools, agentKey: def.key, jsonOutput: true });
       tokens.input += res.usage.input; tokens.output += res.usage.output;
       const uses = res.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
       ev({ type: "llm_call", name: `${provider.name}:${res.model}`, ms: Date.now() - ts, tokens: res.usage, output: uses.length ? uses.map((u) => `${u.name}(${truncate(u.input, 200)})`) : truncate(res.content.map((b: any) => b.text ?? "").join(""), 600) });

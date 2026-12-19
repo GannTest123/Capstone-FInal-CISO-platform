@@ -269,7 +269,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     name: "calc_ale_rosi",
-    description: "Deterministic ALE and ROSI with low/base/high cases. All inputs must come from the user or records; if any are missing, do not call this tool: list the missing inputs instead.",
+    description: "Deterministic ALE and ROSI with optional low/base/high cases. Call it whenever the user gives an SLE, an ARO before, an ARO after and an annual cost: pass single values as the Base fields (low and high default to base). Never invent inputs: if any of those four are missing, do not call this tool; list the missing inputs instead.",
     input_schema: schema({
       sleLow: { type: "number" }, sleBase: { type: "number" }, sleHigh: { type: "number" },
       aroBeforeLow: { type: "number" }, aroBeforeBase: { type: "number" }, aroBeforeHigh: { type: "number" },
@@ -296,7 +296,7 @@ export function evidenceStrength(query: string, text: string) {
 
 export const DELEGATE_TOOL: Anthropic.Tool = {
   name: "delegate",
-  description: "Assign a focused review to a specialist agent and receive its cited findings. Specialists: GRC (BSP MORB governance and IT risk), DATA_PRIVACY (RA 10173), THIRD_PARTY (vendors and outsourcing), plus SOC, CLOUD, VULN_MGMT, AI_SECURITY, INVESTMENT, RESILIENCE, IDENTITY, APPSEC, INFRA, THREAT_INTEL.",
+  description: "Assign a focused review to a specialist agent and receive its cited findings. Required for BSP compliance, examination readiness, privacy and vendor questions. Specialists: GRC (BSP MORB governance and IT risk), DATA_PRIVACY (RA 10173), THIRD_PARTY (vendors and outsourcing), plus SOC, CLOUD, VULN_MGMT, AI_SECURITY, INVESTMENT, RESILIENCE, IDENTITY, APPSEC, INFRA, THREAT_INTEL.",
   input_schema: schema({ agentKey: str("Specialist agent key"), task: str("Specific review instruction") }, ["agentKey", "task"]),
 };
 

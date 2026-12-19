@@ -1,32 +1,43 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import type Anthropic from "@anthropic-ai/sdk";
-import { OpenAiProvider, toOpenAiMessages } from "../src/server/ai/providers";
-
-const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
-const req = { system: "s", messages: [{ role: "user" as const, content: "q" }], tools: [{ name: "t", description: "d", input_schema: { type: "object" as const } }], agentKey: "GRC" };
-const provider = () => new OpenAiProvider("gpt-4.1", "test-key-value", "https://proxy.test/v1/", 1);
-afterEach(() => vi.unstubAllGlobals());
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { OpenAiCompatibleProvider, toOpenAiMessages, getProvider } from "@/server/ai/providers";
 
 describe("OpenAI-compatible provider", () => {
-  it("keeps tool results next to the tool calls that asked for them", () => {
-    const messages = [
-      { role: "user", content: "q" },
-      { role: "assistant", content: [{ type: "text", text: "checking" }, { type: "tool_use", id: "c1", name: "t", input: { a: 1 } }, { type: "tool_use", id: "c2", name: "t", input: {} }] },
-      { role: "user", content: [{ type: "tool_result", tool_use_id: "c1", content: "r1" }, { type: "tool_result", tool_use_id: "c2", content: "r2" }] },
-    ] as Anthropic.MessageParam[];
-    const out = toOpenAiMessages("sys", messages);
-    expect(out.map((m) => m.role)).toEqual(["system", "user", "assistant", "tool", "tool"]);
-    expect(out[2]).toMatchObject({ content: "checking", tool_calls: [{ id: "c1", function: { name: "t", arguments: '{"a":1}' } }, { id: "c2" }] });
-    expect(out[4]).toEqual({ role: "tool", tool_call_id: "c2", content: "r2" });
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+
+  it("translates tool calls and tool results into chat-completions messages", () => {
+    const msgs = toOpenAiMessages("sys", [
+      { role: "user", content: "What does App. 78 say?" },
+      { role: "assistant", content: [{ type: "text", text: "Checking." }, { type: "tool_use", id: "t1", name: "get_section", input: { sectionRef: "MORB App. 78" } }] },
+      { role: "user", content: [{ type: "tool_result", tool_use_id: "t1", content: "{\"ok\":true}" }] },
+    ] as never);
+    expect(msgs[0]).toEqual({ role: "system", content: "sys" });
+    expect(msgs[2].tool_calls![0].function).toEqual({ name: "get_section", arguments: "{\"sectionRef\":\"MORB App. 78\"}" });
+    expect(msgs[3]).toEqual({ role: "tool", tool_call_id: "t1", content: "{\"ok\":true}" });
   });
 
-  it("maps tool calls and usage back", async () => {
-    const f = vi.fn(async (url: string) => { expect(url).toContain("/chat/completions"); return reply({ model: "gpt-4.1", usage: { prompt_tokens: 7, completion_tokens: 3 }, choices: [{ finish_reason: "tool_calls", message: { content: null, tool_calls: [{ id: "c1", type: "function", function: { name: "t", arguments: '{"x":2}' } }] } }] }); });
-    vi.stubGlobal("fetch", f);
-    const r = await provider().create(req);
-    expect(f.mock.calls[0][0]).toBe("https://proxy.test/v1/chat/completions");
-    expect(r).toMatchObject({ stopReason: "tool_use", usage: { input: 7, output: 3 }, content: [{ type: "tool_use", id: "c1", name: "t", input: { x: 2 } }] });
+  it("maps a function-call response back to tool_use blocks", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "test-key");
+    vi.stubEnv("OPENAI_BASE_URL", "https://gateway.example/v1");
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({
+      model: "gpt-4o-mini-2024-07-18",
+      choices: [{ finish_reason: "tool_calls", message: { content: null, tool_calls: [{ id: "c1", type: "function", function: { name: "score_risk", arguments: "{\"likelihood\":4}" } }] } }],
+      usage: { prompt_tokens: 100, completion_tokens: 20 },
+    }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const p = getProvider("openai");
+    expect(p.name).toBe("openai");
+    const r = await p.create({ system: "s", messages: [{ role: "user", content: "q" }], tools: [{ name: "score_risk", description: "d", input_schema: { type: "object", properties: {} } }], agentKey: "GRC" });
+    expect(r.stopReason).toBe("tool_use");
+    expect(r.content[0]).toMatchObject({ type: "tool_use", id: "c1", name: "score_risk", input: { likelihood: 4 } });
+    expect(r.usage).toEqual({ input: 100, output: 20 });
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://gateway.example/v1/chat/completions");
+    expect((init.headers as Record<string, string>).authorization).toBe("Bearer test-key");
   });
+
+  const provider = () => new OpenAiCompatibleProvider("gpt-4o-mini", "https://gateway.example/v1/", "test-key-value", 1);
+  const req = { system: "s", messages: [{ role: "user" as const, content: "q" }], tools: [], agentKey: "GRC" };
+  const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
   it("retries a rate limit, then succeeds", async () => {
     const f = vi.fn().mockResolvedValueOnce(reply({ error: "slow down" }, 429)).mockResolvedValueOnce(reply({ choices: [{ finish_reason: "stop", message: { content: "ok" } }] }));
@@ -42,5 +53,15 @@ describe("OpenAI-compatible provider", () => {
     expect(err).toContain("401");
     expect(err).not.toContain("test-key-value");
     expect(f).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports a model refusal as a refusal", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => reply({ choices: [{ finish_reason: "stop", message: { content: null, refusal: "No." } }] })));
+    expect(await provider().create(req)).toMatchObject({ stopReason: "refusal", content: [{ type: "text", text: "No." }] });
+  });
+
+  it("falls back to the mock when no key is set", () => {
+    vi.stubEnv("OPENAI_API_KEY", "");
+    expect(getProvider("openai").name).toBe("mock");
   });
 });

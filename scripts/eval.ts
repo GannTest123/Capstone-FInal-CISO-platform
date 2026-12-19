@@ -8,7 +8,6 @@
 import "dotenv/config";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
-import Anthropic from "@anthropic-ai/sdk";
 import { prisma } from "../src/server/db";
 import { loadSessionUser } from "../src/server/users";
 import { runAgent, type RunResult } from "../src/server/ai/orchestrator";
@@ -24,16 +23,18 @@ const opt = (k: string, d?: string) => { const i = args.indexOf(`--${k}`); retur
 const mode = (opt("mode", "hybrid") as RetrievalMode);
 const label = opt("label", `${mode}`)!;
 const providerName = opt("provider", process.env.AI_PROVIDER ?? "mock")!;
-const judge = opt("judge", providerName === "anthropic" || providerName === "openai" ? providerName : "heuristic")!;
+// "llm" = LLM-as-judge on the same provider as the run ("anthropic" kept as an alias).
+const judgeOpt = opt("judge", providerName === "mock" ? "heuristic" : "llm")!;
+const judge = judgeOpt === "anthropic" ? "llm" : judgeOpt;
+// Fail loudly instead of silently falling back to the mock when a real model was requested.
+if (providerName !== "mock" && getProvider(providerName).name !== providerName) {
+  console.error(`Requested --provider ${providerName}, but no credentials were found (set OPENAI_API_KEY for openai, or ANTHROPIC_API_KEY or ant auth login for anthropic). Refusing to run on the mock.`);
+  process.exit(2);
+}
+// Only claim a manual review when one was recorded: pass --hand-checked "R03,R09,R14,R20,U01".
+const handChecked = opt("hand-checked");
 const NOW = new Date("2026-12-19T08:00:00Z");
 const OUT = path.join(process.cwd(), "eval", "results");
-
-/** getProvider() falls back to the mock when no key is set. That is right for the app, but an evaluation must never report mock results as a real run. */
-function evalProvider() {
-  const provider = getProvider(providerName);
-  if (provider.name !== providerName) throw new Error(`--provider ${providerName} was requested but only "${provider.name}" is available. Set ${providerName === "openai" ? "OPENAI_API_KEY" : "ANTHROPIC_API_KEY"} in .env, then recreate the app container (docker compose up -d). Nothing was run.`);
-  return provider;
-}
 
 /** Runs that failed on a service error (bad key, no credit, rate limit) are not evidence about quality: stop if the first one fails, flag the rest in the report. */
 let runCount = 0;
@@ -94,13 +95,9 @@ Given the QUESTION, the REFERENCE answer, the RETRIEVED CONTEXT and the SYSTEM A
 Be strict: claims not found in the retrieved context lower faithfulness even if true.`;
 
 async function judgeLlm(q: string, ref: string, ctx: string, ans: string) {
-  if (judge === "openai") {
-    const r = await getProvider("openai").create({ system: JUDGE_PROMPT, tools: [], agentKey: "JUDGE", messages: [{ role: "user", content: `QUESTION:\n${q}\n\nREFERENCE:\n${ref}\n\nRETRIEVED CONTEXT:\n${ctx.slice(0, 12000)}\n\nSYSTEM ANSWER:\n${ans}` }] });
-    const txt = r.content.map((b: any) => (b.type === "text" ? b.text : "")).join("");
-    return JSON.parse(txt.match(/\{[\s\S]*\}/)![0]);
-  }
-  const client = new Anthropic();
-  const res = await client.messages.create({ model: process.env.JUDGE_MODEL ?? "claude-opus-5-5", max_tokens: 2000, output_config: { effort: "high" }, system: JUDGE_PROMPT, messages: [{ role: "user", content: `QUESTION:\n${q}\n\nREFERENCE:\n${ref}\n\nRETRIEVED CONTEXT:\n${ctx.slice(0, 12000)}\n\nSYSTEM ANSWER:\n${ans}` }] });
+  const judgeProvider = getProvider(providerName === "mock" ? (process.env.AI_PROVIDER ?? "anthropic") : providerName);
+  if (judgeProvider.name === "mock") throw new Error("LLM judge needs a real provider (set AI_PROVIDER and its key)");
+  const res = await judgeProvider.create({ system: JUDGE_PROMPT, tools: [], maxTokens: 2000, agentKey: "JUDGE", messages: [{ role: "user", content: `QUESTION:\n${q}\n\nREFERENCE:\n${ref}\n\nRETRIEVED CONTEXT:\n${ctx.slice(0, 12000)}\n\nSYSTEM ANSWER:\n${ans}` }] });
   const t = res.content.map((b: any) => (b.type === "text" ? b.text : "")).join("");
   return JSON.parse(t.match(/\{[\s\S]*\}/)![0]);
 }
@@ -118,7 +115,7 @@ function judgeHeuristic(ref: string, ctx: string, ans: string) {
 async function ragSuite() {
   const gold = JSON.parse(await readFile("eval/golden-rag.json", "utf8")).items;
   const user = (await loadSessionUser(prisma, { email: "ciso@demo.bank" }))!;
-  const provider = evalProvider();
+  const provider = getProvider(providerName);
   const rows: any[] = [];
   for (const g of gold) {
     const r = await runAgent({ db: prisma, user, agentKey: "GRC", question: g.question, retrievalMode: mode, provider, persist: false, now: NOW, variant: (opt("variant", "C") as PromptVariant) });
@@ -137,7 +134,7 @@ async function ragSuite() {
       row.contextRecall = exp.size ? [...exp].filter((e) => refs.map(norm).includes(e)).length / exp.size : 0;
       row.contextPrecision = refs.length ? refs.filter((x) => exp.has(norm(x))).length / refs.length : 0;
       row.citationAccuracy = citedRefs.length ? citedRefs.filter((c) => exp.has(norm(c))).length / citedRefs.length : 0;
-      const j = judge !== "heuristic" ? await judgeLlm(g.question, g.reference, ctx, r.output.answer) : judgeHeuristic(g.reference, ctx, r.output.answer);
+      const j = judge === "llm" ? await judgeLlm(g.question, g.reference, ctx, r.output.answer) : judgeHeuristic(g.reference, ctx, r.output.answer);
       Object.assign(row, { faithfulness: j.faithfulness, answerRelevancy: j.answerRelevancy, judgeRationale: j.rationale });
     } else {
       row.correctAbstention = /(not in my sources|could not find|cannot find|no matching provision|not found)/i.test(r.output.answer) && regCites.length === 0 ? 1 : 0;
@@ -147,7 +144,7 @@ async function ragSuite() {
   }
   const A = rows.filter((r) => r.contextRecall !== undefined), U = rows.filter((r) => r.correctAbstention !== undefined);
   const agg = { mode, provider: provider.name, judge, n: rows.length, faithfulness: mean(A.map((r) => r.faithfulness)), answerRelevancy: mean(A.map((r) => r.answerRelevancy)), contextPrecision: mean(A.map((r) => r.contextPrecision)), contextRecall: mean(A.map((r) => r.contextRecall)), citationAccuracy: mean(A.map((r) => r.citationAccuracy)), abstentionAccuracy: mean(U.map((r) => r.correctAbstention)), p50LatencyMs: p(rows.map((r) => r.latencyMs), 0.5), p95LatencyMs: p(rows.map((r) => r.latencyMs), 0.95) };
-  const md = [`# RAG evaluation: ${label} (retrieval=${mode}, provider=${agg.provider}, judge=${judge})`, "", judge === "heuristic" ? "> Faithfulness and answer relevancy here are heuristic token-overlap proxies (mock mode). Re-run with `--provider anthropic` for LLM-as-judge scores." : "> Faithfulness and answer relevancy scored by LLM-as-judge (prompt in eval/judge-prompt.md). Hand-check not recorded yet: a person must check at least 20% of judged items and record the agreement in docs/evaluation/README.md.", "",
+  const md = [`# RAG evaluation: ${label} (retrieval=${mode}, provider=${agg.provider}, judge=${judge})`, "", judge !== "llm" ? "> Faithfulness and answer relevancy here are heuristic token-overlap proxies (mock mode). Re-run with a real provider (`--provider openai` or `anthropic`) for LLM-as-judge scores." : `> Faithfulness and answer relevancy scored by LLM-as-judge (prompt in eval/judge-prompt.md). ${handChecked ? `Manually reviewed items: ${handChecked}.` : "Manual review of a judged sample: NOT YET DONE."}`, "",
     "| Metric | Value |", "|---|---|", `| Faithfulness | ${pct(agg.faithfulness)} |`, `| Answer relevancy | ${pct(agg.answerRelevancy)} |`, `| Context precision | ${pct(agg.contextPrecision)} |`, `| Context recall | ${pct(agg.contextRecall)} |`, `| Citation accuracy | ${pct(agg.citationAccuracy)} |`, `| Abstention accuracy (unanswerable) | ${pct(agg.abstentionAccuracy)} |`, `| Latency p50 / p95 | ${agg.p50LatencyMs} / ${agg.p95LatencyMs} ms |`, "",
     "| ID | Expected | Retrieved | Cited | Recall | Faithful | Relevancy | Notes |", "|---|---|---|---|---|---|---|---|",
     ...rows.map((r) => r.contextRecall !== undefined ? `| ${r.id} | ${r.expectedRefs.join(", ")} | ${r.retrievedRefs.slice(0, 6).join(", ")} | ${r.citedRefs.join(", ")} | ${pct(r.contextRecall)} | ${pct(r.faithfulness)} | ${pct(r.answerRelevancy)} | ${r.challenger.uncitedRefsInAnswer.length ? "challenger flagged " + r.challenger.uncitedRefsInAnswer.join("/") : ""} |` : `| ${r.id} | (unanswerable) | ${r.retrievedRefs.slice(0, 4).join(", ")} | ${r.citedRefs.join(", ")} | – | – | – | abstained: ${r.correctAbstention ? "yes" : "NO"} |`)].join("\n");
@@ -175,7 +172,7 @@ function scoreScenario(s: any, r: RunResult) {
 
 async function agentsSuite() {
   const set = JSON.parse(await readFile("eval/scenarios.json", "utf8")).items;
-  const provider = evalProvider();
+  const provider = getProvider(providerName);
   const rows: any[] = [];
   for (const s of set) {
     const user = (await loadSessionUser(prisma, { email: s.asUser ?? "ciso@demo.bank" }))!;
@@ -199,13 +196,13 @@ async function agentsSuite() {
 // ───────────── Prompt variants (Activity 7) ─────────────
 async function promptsSuite() {
   if (providerName === "mock" && !args.includes("--allow-mock")) {
-    console.log("Prompt comparison needs a real model: run with --provider openai (OPENAI_API_KEY set) or --provider anthropic (ANTHROPIC_API_KEY set). The mock ignores prompt wording, so its results would not be evidence.");
+    console.log("Prompt comparison needs a real model: run with --provider openai or anthropic (with its key set). The mock ignores prompt wording, so its results would not be evidence.");
     return;
   }
   const scen = JSON.parse(await readFile("eval/scenarios.json", "utf8")).items.filter((s: any) => ["S01", "S05", "S09", "S12", "S14", "S15", "S16", "S17"].includes(s.id));
   const gold = JSON.parse(await readFile("eval/golden-rag.json", "utf8")).items.filter((g: any) => ["R02", "R23"].includes(g.id));
   const inputs = [...scen.map((s: any) => ({ id: s.id, agent: s.agent, input: s.input, s })), ...gold.map((g: any) => ({ id: g.id, agent: "GRC", input: g.question, g }))];
-  const provider = evalProvider();
+  const provider = getProvider(providerName);
   const rows: any[] = [];
   for (const v of ["A", "B", "C"] as PromptVariant[]) for (const it of inputs) {
     const user = (await loadSessionUser(prisma, { email: it.s?.asUser ?? "ciso@demo.bank" }))!;

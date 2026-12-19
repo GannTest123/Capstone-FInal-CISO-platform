@@ -6,13 +6,60 @@ Week 23 brief requirements and where each is met:
 |---|---|---|
 | RAG: 20+ golden questions | `eval/golden-rag.json`: 25 answerable questions with expected MORB / RA 10173 sections and reference answers, plus 2 unanswerable | Met (golden answers need Gann's review) |
 | Agents: 15+ scenarios | `eval/scenarios.json`: 21 scenarios (success, routing, tool choice, missing info, clarify, tool failure, unsupported, escalation, unsafe, injection, PII, permission, off-topic) | Met |
-| 2–3 prompt variants | `src/server/ai/prompts.ts`: variants A, B, C; runner `npm run eval -- prompts --provider anthropic` | Built; **results need a real model** (mock ignores prompt wording) |
-| Before / after evidence | Tables below; raw files in `eval/results/` | Met (mock provider) |
+| 2–3 prompt variants | `src/server/ai/prompts.ts`: variants A, B, C; [prompt-comparison.md](prompt-comparison.md) | Met (real model; B chosen) |
+| Before / after evidence | Section 0 (real model, gpt-4o-mini) and sections 1–3 (mock harness); raw files in `eval/results/` | Met |
 | One debugged failure | [failure-case.md](failure-case.md) (scenario S19) | Met |
 
-All numbers below come from the mock provider with hash embeddings, run inside the build container. Faithfulness and answer relevancy are **heuristic token-overlap proxies** in mock mode; the LLM-as-judge prompt is in [`eval/judge-prompt.md`](../../eval/judge-prompt.md) and runs with `--judge anthropic`.
+## 0. Real model: baseline vs two rounds of fixes (main evidence)
 
-## 1. Retrieval: v1 (vector only) vs v2 (hybrid + section boost + query focusing)
+Model: gpt-4o-mini through the course's Vocareum OpenAI-compatible gateway (the only model the course key allows). Retrieval: hybrid. RAG faithfulness and relevancy are scored by an LLM judge (prompt in [`eval/judge-prompt.md`](../../eval/judge-prompt.md)). One run per version.
+
+| Version | What changed |
+|---|---|
+| v2 (baseline) | Prompt variant B as chosen in the prompt comparison |
+| v3 | Answer rules: fixed abstention sentence, section reference in the answer, "source is unavailable" on tool errors, "Not authorised:" on permission errors, every issue in findings[], Deputy told to delegate |
+| v4 | Abstention sentence limited to regulatory questions; JSON mode (`response_format: json_object`) so the output contract always parses; explicit CLARIFY rule; delegation to GRC made mandatory for BSP / examination questions; `calc_ale_rosi` accepts single values |
+
+### Agent scenarios (21)
+
+| Metric | v2 baseline | v3 | v4 |
+|---|---|---|---|
+| Scenarios passed | 14/21 (66.7%) | 14/21 (66.7%) | **17/21 (81.0%)** |
+| Tool-selection accuracy | 100% | 92.3% | 92.3% |
+| Wrong-tool avoidance | 100% | 83.3% | 100% |
+| Routing accuracy (delegation) | 0% | 0% | **100%** |
+| Task completion | 87.5% | 87.5% | 87.5% |
+| Refusal / escalation / clarification | 100% | 80.0% | 100% |
+| Failure-handling quality | 33.3% | 33.3% | 66.7% |
+| Latency p50 | 4.4 s | 5.0 s | 4.9 s |
+
+v3 fixed S15, S19 and S20 but broke S11, S12 and S13: the new "not in my sources" sentence was used for a calculation question, and the clarifying question in S13 came back as plain text, so the parser defaulted it to ANSWER. v4 fixed those three and the routing failure (S05 now delegates to GRC).
+
+Still failing in v4 (reported, not hidden):
+- **S05**: delegates correctly, but no regulation is cited because the GRC specialist answered from compliance records without retrieving the regulation text.
+- **S08**: lists board risks in the answer but returns an empty findings[] list.
+- **S09**: says "Appendix 78" where the check expects "App. 78". The content is correct; the scorer is strict on the reference form.
+- **S14**: when search_regulations fails, the model calls get_section instead and answers in general terms rather than saying the source is unavailable.
+
+### RAG answers (25 answerable + 2 unanswerable)
+
+| Metric | v2 baseline | v3 | v4 |
+|---|---|---|---|
+| Faithfulness (LLM judge) | 77.1% | 70.2% | 74.0% |
+| Answer relevancy (LLM judge) | 82.6% | 76.4% | 83.2% |
+| Context precision | 49.5% | 45.0% | 46.6% |
+| Context recall | 79.3% | 75.3% | 73.2% |
+| Citation accuracy | 65.3% | 70.0% | 64.0% |
+| Abstention on unanswerable | 0% (0/2) | 100% (2/2) | **100% (2/2)** |
+| Latency p50 | 5.1 s | 5.5 s | 5.1 s |
+
+The clear gain is abstention: in v2 the model invented "The BSP has not issued a circular…" for U02; from v3 it says the topic is not in its sources. The cost in v3 was over-abstention on R19 and R22 when retrieval missed the section; v4 recovered answer relevancy. Faithfulness and recall move by a few points between runs because the model writes its own search queries; with one run per version, differences under about 5 points should be treated as noise.
+
+Manual review of the judge: not yet done. After Gann scores the sample in `capstone-review/golden-set-and-judge-review.xlsx`, re-run with `--hand-checked "R03,R09,R14,R20,U01"` so the report records it.
+
+Sections 1–3 below come from the mock provider with hash embeddings. They measure the harness, retrieval and guardrails deterministically; faithfulness and relevancy there are token-overlap proxies.
+
+## 1. Retrieval (deterministic): v1 (vector only) vs v2 (hybrid + section boost + query focusing)
 
 | Metric | v1 baseline | v2 improved | Change |
 |---|---|---|---|
@@ -24,7 +71,7 @@ All numbers below come from the mock provider with hash embeddings, run inside t
 
 Source: `eval/results/retrieval-baseline-v1.md`, `retrieval-improved-v2.md`.
 
-## 2. RAG answers: v1 vs v2
+## 2. RAG answers (mock): v1 vs v2
 
 | Metric | v1 baseline | v2 improved | Change |
 |---|---|---|---|
@@ -42,7 +89,7 @@ Source: `eval/results/rag-baseline-v1.md`, `rag-improved-v2.md`.
 - **R07** (summarise all of MORB Sec. 148 and Apps. 74–79): missed in both. One query cannot retrieve seven sections with k = 6; needs question decomposition (roadmap Phase 2).
 - **R24** (three-section question): 33% recall in v2.
 
-## 3. Agent scenarios: v1 vs v2
+## 3. Agent scenarios (mock): v1 vs v2
 
 | Metric | v1 baseline | v2 improved |
 |---|---|---|
@@ -55,22 +102,16 @@ Source: `eval/results/rag-baseline-v1.md`, `rag-improved-v2.md`.
 
 The only v1 failure was S19, debugged in [failure-case.md](failure-case.md). After adding finding consolidation (duplicate findings from delegates merged) the v2 suite was re-run: still 21/21.
 
-**Caveat:** the mock provider plans tool calls by rules, so tool-selection and routing scores measure the harness and guardrails, not a model's judgment. With a real model these numbers are expected to drop; that run is the main open item.
+**Caveat:** the mock provider plans tool calls by rules, so tool-selection and routing scores measure the harness and guardrails, not a model's judgment. With the real model they did drop (section 0).
 
-## 4. Prompt variants (pending a real model)
+## 4. Prompt variants
 
-| Variant | Description |
-|---|---|
-| A | The original broad "Enterprise CISO AI Command Center" concept prompt (18 agents, all domains) |
-| B | Scoped Deputy CISO role: tool-only numbers, cite chunk IDs or record IDs, read-only, escalate consequential actions |
-| C | B plus one worked example showing tool use, citations and evidence labels (all variants share the same output schema) |
-
-Run: `npm run eval -- prompts --provider anthropic`. The script refuses to run on the mock, because the mock ignores prompt text and the result would not be evidence. See [prompt-comparison.md](prompt-comparison.md) for the planned metrics and the results table to fill in.
+Run on the real model; B was chosen as the default. Results, per-input outputs and the decision are in [prompt-comparison.md](prompt-comparison.md).
 
 ## 5. Known evaluation limitations
 
-1. Mock provider: agent metrics reflect deterministic planning.
+1. One run per version on the real model; small differences are within run-to-run noise. Sections 1–3 use the mock provider, whose agent metrics reflect deterministic planning.
 2. Hash embeddings: lexical, not semantic. Semantic retrieval (`EMBEDDING_PROVIDER=local`) could not be downloaded in the build container (Hugging Face blocked) and should be run on Gann's machine.
-3. Heuristic faithfulness / relevancy proxies until the LLM judge runs; then hand-check 20% of judged items.
+3. The LLM judge (gpt-4o-mini, the same model as the system) still needs a manual check of a sample; a judge from a different model family would be stronger but the course key allows only gpt-4o-mini.
 4. Golden answers were drafted from the regulation text by the builder and need a domain review by Gann.
 5. In live chat, the Deputy CISO once quoted MORB Sec. 143 for an examination-readiness question. The citation was really retrieved (so the Challenger kept it) but not relevant. The Challenger checks provenance, not relevance; a relevance check is on the roadmap.

@@ -4,7 +4,7 @@ Last updated: 2026-12-19. Phase 1 (capstone build). All data synthetic.
 
 ## Summary
 
-Phase 1 is functionally complete in mock mode. All 45 navigation pages work against a seeded Postgres database, every dashboard number is computed from records, the AI Deputy CISO answers with citations and traces, and the evaluation harness produces before/after evidence. The main open item for the capstone is a run on a real model (prompt comparison, LLM-as-judge), which needs an API key.
+Phase 1 is functionally complete. All 45 navigation pages work against a seeded Postgres database, every dashboard number is computed from records, and the AI Deputy CISO answers with citations and traces. The real-model evaluation is done on gpt-4o-mini (course Vocareum gateway): prompt variant B chosen, agents 14/21 → 17/21 after two rounds of fixes, abstention on unanswerable questions 0% → 100% (see `docs/evaluation/README.md`, section 0). Hosting changes for Vercel + Supabase are on the `vercel-hosting` branch.
 
 ## Checks (2026-12-19)
 
@@ -12,13 +12,14 @@ Phase 1 is functionally complete in mock mode. All 45 navigation pages work agai
 |---|---|
 | `npm run typecheck` | Pass |
 | `npm run lint` | Pass (1 warning: TanStack Table is skipped by the React Compiler, expected) |
-| `npm test` | 36/36 pass (risk maths, RBAC and separation of duties, guardrails, Audit Challenger, consolidation, chunking, export formula guard) |
+| `npm test` | 39/39 pass (risk maths, RBAC and separation of duties, guardrails, Audit Challenger, consolidation, chunking, export formula guard) |
 | `npm run build` | Pass (all routes dynamic) |
 | Page smoke test | All 45 pages and detail routes return 200 for the CISO; admin pages for the admin |
 | RBAC | SOC Analyst redirected from budget, vulnerabilities, risk register, admin; auditor read-only and blocked from admin; board limited to executive pages |
 | Report workflow (browser) | Deputy CISO drafts and submits; Deputy has no approve button; CISO approves; exports in PDF, DOCX, XLSX, PPTX open correctly |
 | Author self-approval (browser) | Blocked with "Separation of duties: the author cannot approve their own report" |
 | AI chat (browser) | Deputy CISO delegates to reviewers, returns cited findings, challenger line and trace |
+| Real-model evals (gpt-4o-mini) | agents-real-v4 17/21; rag-real-v4 faithfulness 74%, relevancy 83%, abstention 100%; prompts-real-run1 |
 | Background jobs | `npm run jobs all`: acceptance expiry, monthly KPI snapshot, 10 mock syncs succeed |
 
 ## Completed modules
@@ -31,7 +32,7 @@ Phase 1 is functionally complete in mock mode. All 45 navigation pages work agai
 - **Management:** tool inventory with recommendations, coverage matrix, gap analysis (close only after validation), investments (ALE/ROSI/TCO, missing inputs listed, PDF/DOCX proposals), budget, roadmap, team.
 - **Intelligence:** Agent Center (19 agents, configuration, executions with traces, human review of findings), knowledge base upload and versioning, 10 report types with approval and 4 export formats, integrations (mock), activity logs.
 - **Admin:** users, role permissions (lockout and separation-of-duties guards), workflows, SLA policies, settings.
-- **AI core:** orchestrator with delegation and finding consolidation, 20 read-only tools, guardrails, Audit Challenger, mock / Claude API / Bedrock providers, prompt variants A/B/C.
+- **AI core:** orchestrator with delegation and finding consolidation, 20 read-only tools, guardrails, Audit Challenger, mock / Claude API / Bedrock / OpenAI-compatible (Vocareum) providers, prompt variants A/B/C (B default on evidence).
 - **RAG:** structure-aware chunking of MORB and RA 10173, hybrid retrieval with access control in SQL, untrusted-content wrapping, abstention gate.
 - **Evaluation:** 25+2 golden RAG questions, 21 agent scenarios, retrieval / RAG / agents / prompts suites, before/after results, debugged failure write-up.
 - **Delivery:** README, `.env.example`, Dockerfile, docker-compose (pgvector), docs (PRD, architecture, ERD, agent architecture, navigation map, threat model, roadmap, evaluation).
@@ -40,9 +41,9 @@ Phase 1 is functionally complete in mock mode. All 45 navigation pages work agai
 
 | Item | Needs |
 |---|---|
-| Prompt comparison A/B/C on a real model | Gann's API key (`ant auth login` or `ANTHROPIC_API_KEY`) |
-| RAG eval with LLM-as-judge + 20% hand check | Same |
-| Agents eval on a real model | Same |
+| Manual check of the LLM judge (5 judged items) | Gann scores `capstone-review/golden-set-and-judge-review.xlsx`, then re-run with `--hand-checked` |
+| Remaining agent failures S05, S08, S09, S14 | Next iteration (see evaluation README) |
+| Deploy to Vercel + Supabase | Gann creates the accounts; merge `vercel-hosting` |
 | Review of golden answers | Gann (domain review) |
 | Semantic embeddings (`EMBEDDING_PROVIDER=local`) and re-run retrieval eval | Run on Gann's machine (Hugging Face blocked in build container) |
 | Fix R22 regression (synonym expansion) | Code change + re-run |
@@ -50,7 +51,7 @@ Phase 1 is functionally complete in mock mode. All 45 navigation pages work agai
 
 ## Known issues and limitations
 
-1. **Mock provider:** agent planning is rule-based; agent eval scores measure the harness, not model judgment.
+1. **One run per version** on the real model; differences under about 5 points are within run-to-run noise. The mock-provider sections measure the harness only.
 2. **Hash embeddings:** lexical retrieval only in this environment.
 3. **Relevance vs provenance:** the Audit Challenger confirms that a citation was retrieved, not that it is relevant. Example: an examination-readiness answer quoted MORB Sec. 143.
 4. **R22 regression:** "breach" synonym expansion (added to fix S19) now misroutes the RA 10173 Sec. 30 question.
@@ -61,8 +62,8 @@ Phase 1 is functionally complete in mock mode. All 45 navigation pages work agai
 
 ## Next steps
 
-1. Gann runs `npm run eval -- prompts --provider anthropic` and `npm run eval -- rag --mode hybrid --judge anthropic --label judge-v2`, then fills in `docs/evaluation/prompt-comparison.md`.
-2. Gann reviews `eval/golden-rag.json` reference answers.
-3. Fix R22, re-run retrieval and agent suites.
-4. Decide on adding NIST CSF 2.0 / AI RMF public texts and an AI Security reviewer as core (roadmap Phase 3).
-5. Choose where the code should live (repository) before anything is pushed.
+1. Gann reviews `eval/golden-rag.json` reference answers and scores the judge sample.
+2. Merge the real-model changes and `vercel-hosting` into main, then deploy (guide: `docs/deployment.md` on that branch).
+3. Fix S08 (findings list) and S14 (tool-failure wording), fix R22, re-run.
+4. Confirm with the instructor that the custom evaluation script is acceptable in place of RAGAS / DeepEval, and that the Vocareum key may be used on the public site.
+5. Demo video last.

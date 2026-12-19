@@ -1,0 +1,940 @@
+{
+  "aggregate": {
+    "mode": "hybrid",
+    "provider": "openai",
+    "judge": "llm",
+    "n": 27,
+    "faithfulness": 0.7020000000000001,
+    "answerRelevancy": 0.764,
+    "contextPrecision": 0.44976190476190486,
+    "contextRecall": 0.7533333333333333,
+    "citationAccuracy": 0.7,
+    "abstentionAccuracy": 1,
+    "p50LatencyMs": 5530,
+    "p95LatencyMs": 8845
+  },
+  "rows": [
+    {
+      "id": "R01",
+      "category": "it-risk",
+      "question": "How does the BSP classify the IT profile of a BSFI, and how is a digital bank classified?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 145",
+        "MORB Sec. 148",
+        "MORB Sec. 147",
+        "MORB Sec. 152",
+        "MORB App. 75"
+      ],
+      "toolsCalled": [
+        "search_regulations",
+        "search_regulations"
+      ],
+      "latencyMs": 7215,
+      "status": "SUCCEEDED",
+      "answer": "The BSP classifies the IT profile of banks, non-bank financial institutions (NBFIs), and other supervised entities as \"Complex\", \"Moderate\", or \"Simple\". For instance, digital banks are classified as \"Complex\", reflecting their extensive use of technology to support critical financial processes and services. In contrast, rural banks (RBs), cooperative banks, and non-banks may be classified as \"Simple\" unless otherwise notified by the BSP. The classification considers factors such as the complexity of IT operations, the size and interconnectedness of branch networks, and application of technology in their business models.",
+      "citedRefs": [
+        "MORB Sec. 148"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 2,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.5,
+      "citationAccuracy": 1,
+      "faithfulness": 0.9,
+      "answerRelevancy": 1,
+      "judgeRationale": "The system answer accurately reflects the BSP's classification of BSFIs' IT profiles and correctly identifies digital banks as 'Complex', closely aligning with the reference."
+    },
+    {
+      "id": "R02",
+      "category": "it-risk",
+      "question": "Within how many hours must a bank notify the BSP after discovering a reportable major cyber-related incident?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 75"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 4591,
+      "status": "SUCCEEDED",
+      "answer": "A bank must notify the Bangko Sentral within two hours after discovering a reportable major cyber-related incident.",
+      "citedRefs": [
+        "MORB Sec. 148"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 1,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.8333333333333334,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 1,
+      "judgeRationale": "The system answer correctly specifies the notification timeframe of two hours as required, aligning fully with the reference and relevant context."
+    },
+    {
+      "id": "R03",
+      "category": "it-risk",
+      "question": "What must the 24-hour follow-up report to the BSP on a major cyber incident contain?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 75"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 6014,
+      "status": "SUCCEEDED",
+      "answer": "The 24-hour follow-up report to the BSP on a major cyber incident must include the following details:\n1. Nature of the incident.\n2. Manner and time of initial detection.\n3. Impact of the incident based on initial assessment, including length of downtime, number of affected customers/accounts, number of complaints received, and value of transactions involved.\n4. Initial response or actions taken or to be taken (e.g., conduct of root cause analysis).\n5. Information on whether the incident resulted in the activation of the Business Continuity Plan (BCP) and/or Crisis Management Plan (CMP).",
+      "citedRefs": [
+        "MORB Sec. 148"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 1,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.8333333333333334,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 1,
+      "judgeRationale": "The system answer accurately captures all the required elements of the 24-hour follow-up report as specified in the reference."
+    },
+    {
+      "id": "R04",
+      "category": "it-risk",
+      "question": "What kinds of incidents count as reportable major cyber-related incidents under MORB?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 75"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 5676,
+      "status": "SUCCEEDED",
+      "answer": "Reportable major cyber-related incidents under MORB include events that seriously jeopardize the confidentiality, integrity, or availability of critical information, data, or systems. Specific examples include unauthorized network access, system-level compromises, significant customer account impact, major data loss or breaches, spearphishing targeting high-level personnel, service outages from DDoS attacks, and material financial losses. Additionally, incidents suspected to involve advanced threat actors are reportable. Proper incident management plans must include reporting of these incidents to Bangko Sentral.",
+      "citedRefs": [
+        "MORB Sec. 148"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 1,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.8333333333333334,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 1,
+      "judgeRationale": "The system answer accurately reflects the criteria for reportable major cyber-related incidents as specified in the retrieved context and aligns well with the key facts presented in the reference answer."
+    },
+    {
+      "id": "R05",
+      "category": "it-risk",
+      "question": "When must a disruption of financial services be reported to the BSP?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 146",
+        "MORB Sec. 148",
+        "MORB App. 79"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 5530,
+      "status": "SUCCEEDED",
+      "answer": "A disruption of financial services must be reported to the BSP if it lasts for more than two hours due to internal or external threats, including natural disasters, technical malfunctions, or other significant incidents. Additionally, security events involving significant financial impact or a large number of affected accounts also require notification. This is specified in MORB Sec. 148, which outlines the reporting and notification standards for the BSP.",
+      "citedRefs": [
+        "MORB Sec. 148"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 1,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.5,
+      "citationAccuracy": 1,
+      "faithfulness": 0.75,
+      "answerRelevancy": 1,
+      "judgeRationale": "The system answer accurately addresses the key facts from the question and reference, particularly the requirement to report disruptions lasting more than two hours, though the mention of security events impacting financials could be more specifically referenced."
+    },
+    {
+      "id": "R06",
+      "category": "it-risk",
+      "question": "When is the Annual IT Profile due to the BSP?",
+      "expectedRefs": [
+        "MORB Sec. 148"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 142",
+        "MORB Sec. 143",
+        "MORB Sec. 148",
+        "MORB App. 103"
+      ],
+      "toolsCalled": [
+        "search_regulations",
+        "get_section"
+      ],
+      "latencyMs": 7124,
+      "status": "SUCCEEDED",
+      "answer": "The Annual IT Profile is required to be submitted to the Bangko Sentral ng Pilipinas (BSP) as part of their ongoing compliance obligations, as detailed in the guidelines surrounding Information Technology Risk Management. However, the specific due date for submission is not explicitly stated in the regulations. Typically, this would be outlined in a timetable communicated by the BSP following the annual assessment cycle.",
+      "citedRefs": [
+        "MORB Sec. 148"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 1,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.75,
+      "citationAccuracy": 1,
+      "faithfulness": 0,
+      "answerRelevancy": 0.5,
+      "judgeRationale": "The system answer fails to mention the specific due date of twenty-five days after the end of the reference year as outlined in the reference answer, which significantly affects its faithfulness."
+    },
+    {
+      "id": "R07",
+      "category": "it-risk",
+      "question": "Which appendices supplement the BSP IT risk management guidelines?",
+      "expectedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 74",
+        "MORB App. 75",
+        "MORB App. 76",
+        "MORB App. 77",
+        "MORB App. 78",
+        "MORB App. 79"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 142",
+        "MORB Sec. 143",
+        "MORB Sec. 144",
+        "MORB Sec. 155"
+      ],
+      "toolsCalled": [
+        "search_regulations",
+        "search_regulations"
+      ],
+      "latencyMs": 9173,
+      "status": "SUCCEEDED",
+      "answer": "The BSP IT risk management guidelines are supplemented by various sections in the 2023 Manual of Regulations for Banks (MORB), specifically in the context of a broader risk governance framework. Relevant appendices include guidance on risk management functions, credit risk management, market risk management, and reputational risk management. These sections outline key principles and expectations for comprehensive risk management practices across banks. For more detailed regulations, refer to MORB Sec. 142 (Risk Governance Framework), Sec. 143 (Credit Risk Management), Sec. 144 (Market Risk Management), and Sec. 155 (Reputational Risk Management).",
+      "citedRefs": [
+        "MORB Sec. 142",
+        "MORB Sec. 143",
+        "MORB Sec. 144",
+        "MORB Sec. 155"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 4,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 0,
+      "contextPrecision": 0,
+      "citationAccuracy": 0,
+      "faithfulness": 0,
+      "answerRelevancy": 0,
+      "judgeRationale": "The system answer does not mention the specific appendices 74 to 79 as required by the question, thus failing the faithfulness test."
+    },
+    {
+      "id": "R08",
+      "category": "it-risk",
+      "question": "How often must a bank conduct an enterprise-wide business continuity test?",
+      "expectedRefs": [
+        "MORB Sec. 149"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 149",
+        "MORB Sec. 151"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 4843,
+      "status": "SUCCEEDED",
+      "answer": "The bank must conduct an enterprise-wide business continuity test at least annually, or more frequently based on changes in the operating environment, to ensure the plan’s relevance and effectiveness.",
+      "citedRefs": [
+        "MORB Sec. 149"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 1,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.6666666666666666,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 1,
+      "judgeRationale": "The system answer accurately reflects the reference answer by stating the required frequency of business continuity tests and incorporates necessary details regarding changes in the operating environment."
+    },
+    {
+      "id": "R09",
+      "category": "it-risk",
+      "question": "According to the information security appendix, who should lead in establishing an information security culture?",
+      "expectedRefs": [
+        "MORB App. 75"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 75",
+        "MORB App. 78"
+      ],
+      "toolsCalled": [
+        "search_regulations",
+        "get_section"
+      ],
+      "latencyMs": 5857,
+      "status": "SUCCEEDED",
+      "answer": "The Board of Directors and Senior Management should lead in establishing an information security culture that integrates security into the core business and operations of the institution. This leadership ensures that security controls and processes are embedded throughout the organization's practices, promoting a comprehensive security culture.",
+      "citedRefs": [
+        "MORB App. 75"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 1,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.4166666666666667,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 1,
+      "judgeRationale": "The answer accurately reflects the claims made in the retrieved context about the Board and Senior Management's role in establishing an information security culture."
+    },
+    {
+      "id": "R10",
+      "category": "it-risk",
+      "question": "What does the BSP expect regarding cyber threat intelligence and situational awareness?",
+      "expectedRefs": [
+        "MORB App. 75"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 75"
+      ],
+      "toolsCalled": [
+        "search_regulations",
+        "get_section"
+      ],
+      "latencyMs": 7428,
+      "status": "SUCCEEDED",
+      "answer": "The BSP expects BSFIs to enhance their cyber threat intelligence and situational awareness capabilities as critical components of information security. Situational awareness involves continuously monitoring and understanding both internal and external threats that could impact their IT and cyber-risk profiles. This includes collecting and analyzing actionable threat intelligence regarding the tactics and motives of potential attackers. BSFIs are also encouraged to collaborate with other institutions, regulators, and law enforcement to improve their response to threats and share valuable information. Enhanced situational awareness is crucial for effective incident response and recovery, as outlined in MORB App. 75.",
+      "citedRefs": [
+        "MORB App. 75"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 2,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.4166666666666667,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 1,
+      "judgeRationale": "The system answer accurately reflects the expectations from the BSP regarding enhancing cyber threat intelligence and situational awareness by summarizing the key points from the reference and retrieved context."
+    },
+    {
+      "id": "R11",
+      "category": "it-risk",
+      "question": "Should applications undergo security testing before going into production under the BSP information security guidelines?",
+      "expectedRefs": [
+        "MORB App. 75"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 149",
+        "MORB App. 75",
+        "MORB App. 76",
+        "MORB App. 78",
+        "MORB App. 79"
+      ],
+      "toolsCalled": [
+        "search_regulations",
+        "get_section"
+      ],
+      "latencyMs": 5639,
+      "status": "SUCCEEDED",
+      "answer": "Yes, applications must undergo security testing before entering production as per the BSP information security guidelines, specifically in MORB App. 76, which emphasizes the necessity for proper testing and approval processes to ensure only validated systems are promoted to production environments. User acceptance testing should also be conducted in a separate environment to confirm that all system functions perform as intended before deployment.",
+      "citedRefs": [
+        "MORB App. 76"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 1,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.25,
+      "citationAccuracy": 0,
+      "faithfulness": 1,
+      "answerRelevancy": 1,
+      "judgeRationale": "The system answer accurately reflects the requirement for security testing before applications enter production, directly supported by the retrieved context."
+    },
+    {
+      "id": "R12",
+      "category": "it-risk",
+      "question": "What does the IT audit appendix say about the independence of IT auditors?",
+      "expectedRefs": [
+        "MORB App. 74"
+      ],
+      "retrievedRefs": [
+        "MORB App. 79"
+      ],
+      "toolsCalled": [
+        "get_section"
+      ],
+      "latencyMs": 3472,
+      "status": "SUCCEEDED",
+      "answer": "The retrieved section from the MORB does not specifically mention the independence of IT auditors. Therefore, details regarding IT auditor independence are not addressed in Appendix 79.",
+      "citedRefs": [],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 0,
+      "contextPrecision": 0,
+      "citationAccuracy": 0,
+      "faithfulness": 0,
+      "answerRelevancy": 0,
+      "judgeRationale": "The system answer correctly identifies that the retrieved context does not address the independence of IT auditors, aligning with the lack of specific details in the context."
+    },
+    {
+      "id": "R13",
+      "category": "it-risk",
+      "question": "What controls does the BSP expect over change requests and programmer activity?",
+      "expectedRefs": [
+        "MORB App. 76"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 144",
+        "MORB Sec. 146",
+        "MORB Sec. 148",
+        "MORB App. 74",
+        "MORB App. 76",
+        "MORB App. 77"
+      ],
+      "toolsCalled": [
+        "search_regulations",
+        "search_regulations"
+      ],
+      "latencyMs": 8616,
+      "status": "SUCCEEDED",
+      "answer": "The BSP expects several controls over change requests and programmer activity as outlined in the MORB: \n1. **Change Management**: Change requests should be screened before acceptance to determine the impact, cost, and time required. The cause of each change request must be documented, and audit trails for all requests should be maintained (MORB App. 76).\n2. **Post-Implementation Verification**: Verification of changes should occur post-implementation to confirm that changes were applied correctly (MORB App. 76).\n3. **Documentation and Accountability**: All changes must be thoroughly documented, including authorization at various governance levels, and jobs assigned to programmers should be monitored against target completion dates (MORB App. 76).\n4. **Emergencies**: Procedures for managing emergency changes must be in place, requiring appropriate approvals during such situations (MORB Ap",
+      "citedRefs": [
+        "MORB App. 76",
+        "MORB App. 77"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 2,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.25,
+      "citationAccuracy": 0.5,
+      "faithfulness": 0.2,
+      "answerRelevancy": 0.5,
+      "judgeRationale": "The system answer includes some relevant controls but introduces claims about change requests and procedures that are not supported by the retrieved context."
+    },
+    {
+      "id": "R14",
+      "category": "it-risk",
+      "question": "What does the IT operations appendix expect for patch management?",
+      "expectedRefs": [
+        "MORB App. 77"
+      ],
+      "retrievedRefs": [
+        "MORB App. 78"
+      ],
+      "toolsCalled": [
+        "get_section"
+      ],
+      "latencyMs": 4466,
+      "status": "SUCCEEDED",
+      "answer": "The IT operations section regarding patch management is outlined in MORB Appendix 78, focusing on the necessity for a formalized process to manage changes including the application of patches. Effective patch management should ensure the availability and security of IT services, through adherence to service level expectations as defined in outsourcing contracts. It should also involve monitoring for compliance with security standards, including vulnerability and penetration management, to mitigate risks associated with IT outsourcing and operations.",
+      "citedRefs": [],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 0,
+      "contextPrecision": 0,
+      "citationAccuracy": 0,
+      "faithfulness": 0.4,
+      "answerRelevancy": 0.5,
+      "judgeRationale": "The system answer partially reflects the expectations for patch management but lacks specific details from the reference about testing patches in a segregated environment and keeping current records of patch releases."
+    },
+    {
+      "id": "R15",
+      "category": "outsourcing",
+      "question": "How often should outsourcing agreements be reviewed under the IT outsourcing appendix?",
+      "expectedRefs": [
+        "MORB App. 78"
+      ],
+      "retrievedRefs": [
+        "MORB App. 78",
+        "MORB App. 103"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 5487,
+      "status": "SUCCEEDED",
+      "answer": "Outsourcing agreements should be reviewed annually to assess if they need to be renegotiated or renewed, aligning them with current market standards and business strategies. This regular review ensures that the level of service meets the institution's needs throughout the contract lifecycle.",
+      "citedRefs": [
+        "MORB App. 78"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 1,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.6666666666666666,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 1,
+      "judgeRationale": "The system answer accurately reflects the required annual review of outsourcing agreements and aligns with the reference's key facts."
+    },
+    {
+      "id": "R16",
+      "category": "outsourcing",
+      "question": "What limits apply to subcontracting by an IT service provider?",
+      "expectedRefs": [
+        "MORB App. 78"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 148",
+        "MORB App. 78",
+        "MORB App. 103"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 5478,
+      "status": "SUCCEEDED",
+      "answer": "Subcontracting by IT service providers is limited to peripheral or support functions, while core services must remain with the main service provider. Contracts should explicitly outline the rules and limitations for subcontracting to ensure that the BSFI retains control over outsourcing risks. Additionally, any contracts must allow for supervisory access by Bangko Sentral to systems and databases, maintain the ability to renegotiate terms, and not impose adverse provisions that could affect the BSFI negatively. This guidance is detailed in the BSP Manual of Regulations for Banks, specifically in Appendix 78.",
+      "citedRefs": [
+        "MORB App. 78"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 1,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.5,
+      "citationAccuracy": 1,
+      "faithfulness": 0.8,
+      "answerRelevancy": 1,
+      "judgeRationale": "The system answer accurately conveys the limits of subcontracting and includes relevant details about contracts, although it adds information about Bangko Sentral's access that is not explicitly stated in the retrieved context."
+    },
+    {
+      "id": "R17",
+      "category": "outsourcing",
+      "question": "What register must a BSFI maintain for its outsourcing arrangements?",
+      "expectedRefs": [
+        "MORB App. 103"
+      ],
+      "retrievedRefs": [
+        "MORB App. 78",
+        "MORB App. 103"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 5012,
+      "status": "SUCCEEDED",
+      "answer": "A Bank-Savings and Financial Institution (BSFI) must maintain an outsourcing register that covers all outsourcing arrangements. This register should include details such as the outsourced service, a description, its materiality, approval dates from Bangko Sentral if applicable, service provider information, and other key aspects related to the outsourcing agreements.",
+      "citedRefs": [
+        "MORB App. 103"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 1,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.6666666666666666,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 1,
+      "judgeRationale": "The system answer accurately reflects the requirement for a BSFI to maintain an outsourcing register and includes key details that align with the reference answer."
+    },
+    {
+      "id": "R18",
+      "category": "e-banking",
+      "question": "Which electronic banking transactions require multi-factor authentication?",
+      "expectedRefs": [
+        "MORB App. 79"
+      ],
+      "retrievedRefs": [
+        "MORB Sec. 151",
+        "MORB App. 79"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 5605,
+      "status": "SUCCEEDED",
+      "answer": "Electronic banking transactions requiring multi-factor authentication (MFA) include enrollment in transactional e-services, payments and transfers to third parties, online remittances, account maintenance like changes in account information, and usage of payment cards for e-commerce. MFA is deemed necessary for these transactions because they are considered sensitive or high-risk, as outlined in MORB App. 79.",
+      "citedRefs": [
+        "MORB App. 79"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 1,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.8333333333333334,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 1,
+      "judgeRationale": "The system answer accurately summarizes the multi-factor authentication requirements for electronic banking transactions as stated in the reference."
+    },
+    {
+      "id": "R19",
+      "category": "e-banking",
+      "question": "Who bears the liability for counterfeit card fraud under the EMV liability shift framework?",
+      "expectedRefs": [
+        "MORB App. 113"
+      ],
+      "retrievedRefs": [],
+      "toolsCalled": [],
+      "latencyMs": 1894,
+      "status": "SUCCEEDED",
+      "answer": "This is not in my sources (BSP MORB 2023 and RA 10173).",
+      "citedRefs": [],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 0,
+      "contextPrecision": 0,
+      "citationAccuracy": 0,
+      "faithfulness": 0,
+      "answerRelevancy": 0,
+      "judgeRationale": "The system answer does not provide any relevant information regarding the question about liability for counterfeit card fraud under the EMV liability shift framework."
+    },
+    {
+      "id": "R20",
+      "category": "privacy",
+      "question": "What security measures does the Data Privacy Act require of a personal information controller?",
+      "expectedRefs": [
+        "RA 10173 Sec. 20"
+      ],
+      "retrievedRefs": [
+        "MORB App. 75",
+        "RA 10173 Sec. 14",
+        "RA 10173 Sec. 16",
+        "RA 10173 Sec. 20"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 5209,
+      "status": "SUCCEEDED",
+      "answer": "The Data Privacy Act requires personal information controllers to implement reasonable and appropriate security measures, both organizational and technical, to protect personal information against unauthorized destruction, alteration, disclosure, and other unlawful processing. Specifically, they must: (1) safeguard computer networks against unauthorized access, (2) establish a security policy for processing personal information, and (3) ensure that third-party processors adhere to these security measures. Additionally, employees involved in processing must maintain the confidentiality of personal information, even after termination of their roles. In case of a breach, timely notification to the Commission and affected subjects is also mandated.",
+      "citedRefs": [
+        "RA 10173 Sec. 20"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 1,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.3333333333333333,
+      "citationAccuracy": 1,
+      "faithfulness": 0.9,
+      "answerRelevancy": 0.8,
+      "judgeRationale": "The system answer addresses key security measures required by the Data Privacy Act, but it introduces additional claims about employee confidentiality and breach notification that were not explicitly stated in the retrieved context."
+    },
+    {
+      "id": "R21",
+      "category": "privacy",
+      "question": "When must a personal information controller notify the National Privacy Commission of a breach?",
+      "expectedRefs": [
+        "RA 10173 Sec. 20"
+      ],
+      "retrievedRefs": [
+        "RA 10173 Sec. 13",
+        "RA 10173 Sec. 12",
+        "RA 10173 Sec. 16",
+        "RA 10173 Sec. 20"
+      ],
+      "toolsCalled": [
+        "search_regulations"
+      ],
+      "latencyMs": 5168,
+      "status": "SUCCEEDED",
+      "answer": "A personal information controller must notify the National Privacy Commission of a breach when there is a reasonable belief that sensitive personal information has been acquired by an unauthorized person and that this acquisition is likely to give rise to a real risk of serious harm to any affected data subjects. The notification must describe the breach's nature, the sensitive personal information possibly involved, and the measures taken to address the breach (RA 10173 Sec. 20).",
+      "citedRefs": [
+        "RA 10173 Sec. 20"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 1,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 0.3333333333333333,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 1,
+      "judgeRationale": "The system answer accurately paraphrases the reference and directly addresses the question regarding the notification of a breach, supported by the relevant legal context."
+    },
+    {
+      "id": "R22",
+      "category": "privacy",
+      "question": "What is the penalty for concealing a security breach involving sensitive personal information?",
+      "expectedRefs": [
+        "RA 10173 Sec. 30"
+      ],
+      "retrievedRefs": [],
+      "toolsCalled": [],
+      "latencyMs": 1596,
+      "status": "SUCCEEDED",
+      "answer": "This is not in my sources (BSP MORB 2023 and RA 10173).",
+      "citedRefs": [],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 0,
+      "contextPrecision": 0,
+      "citationAccuracy": 0,
+      "faithfulness": 0,
+      "answerRelevancy": 0,
+      "judgeRationale": "The system answer does not address the question and lacks any relevant information from the retrieved context."
+    },
+    {
+      "id": "R23",
+      "category": "multi-hop",
+      "question": "If our core banking system is hacked and customer sensitive personal data is stolen, what must we notify to the BSP and to the NPC?",
+      "expectedRefs": [
+        "MORB Sec. 148",
+        "RA 10173 Sec. 20"
+      ],
+      "retrievedRefs": [
+        "MORB App. 75",
+        "MORB App. 103",
+        "RA 10173 Sec. 16",
+        "RA 10173 Sec. 17",
+        "RA 10173 Sec. 20"
+      ],
+      "toolsCalled": [
+        "search_regulations",
+        "search_regulations"
+      ],
+      "latencyMs": 6648,
+      "status": "SUCCEEDED",
+      "answer": "In the event of a data breach involving customer sensitive personal data, Bangko Demo Digital Bank must notify both the Bangko Sentral ng Pilipinas (BSP) and the National Privacy Commission (NPC) promptly. According to RA 10173 Sec. 20(f), the bank must notify the NPC and affected data subjects when sensitive personal information is reasonably believed to have been acquired by an unauthorized person, especially if it poses a real risk of serious harm to the data subjects affected. The notification must detail the nature of the breach, the types of sensitive personal information involved, and the measures taken to address the breach. Furthermore, under the guidelines of the BSP, as noted in MORB App. 75, the bank must ensure adherence to data privacy regulations and implement security measures in its operations even if it uses third-party services.",
+      "citedRefs": [
+        "RA 10173 Sec. 20",
+        "MORB App. 75"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 2,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 0.5,
+      "contextPrecision": 0.2857142857142857,
+      "citationAccuracy": 0.5,
+      "faithfulness": 0.6,
+      "answerRelevancy": 0.8,
+      "judgeRationale": "The answer correctly mentions the need to notify BSP and NPC, aligns with some relevant regulations, but lacks specific timelines and details from the retrieved context regarding the necessary follow-up reporting."
+    },
+    {
+      "id": "R24",
+      "category": "multi-hop",
+      "question": "When we outsource processing of customer personal data to a vendor, what are we accountable for under BSP rules and the Data Privacy Act?",
+      "expectedRefs": [
+        "RA 10173 Sec. 21",
+        "RA 10173 Sec. 20",
+        "MORB App. 78"
+      ],
+      "retrievedRefs": [
+        "MORB App. 78",
+        "MORB App. 103",
+        "RA 10173 Sec. 7"
+      ],
+      "toolsCalled": [
+        "search_regulations",
+        "search_regulations"
+      ],
+      "latencyMs": 8845,
+      "status": "SUCCEEDED",
+      "answer": "Under BSP regulations and the Data Privacy Act, when outsourcing the processing of customer personal data, banks must ensure several accountability measures: 1. They must have a comprehensive outsourcing policy approved by their board (MORB App. 103). 2. The outsourcing contract should include critical provisions such as responsibilities for errors and accountability for data protection breaches, including confidentiality clauses (MORB App. 103). 3. Banks are required to regularly review these agreements to ensure compliance with performance standards (MORB App. 78). Additionally, compliance with relevant data privacy laws, including obtaining prior Bangko Sentral approval for material outsourcing, is essential (MORB App. 103).",
+      "citedRefs": [
+        "MORB App. 103",
+        "MORB App. 78"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 2,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 0.3333333333333333,
+      "contextPrecision": 0.375,
+      "citationAccuracy": 0.5,
+      "faithfulness": 1,
+      "answerRelevancy": 1,
+      "judgeRationale": "The system answer thoroughly addresses accountability measures under BSP rules and the Data Privacy Act, directly referencing the key facts found in the retrieved context."
+    },
+    {
+      "id": "R25",
+      "category": "multi-hop",
+      "question": "What does the Data Privacy Act say about rights of data subjects and the principles for processing personal information?",
+      "expectedRefs": [
+        "RA 10173 Sec. 11",
+        "RA 10173 Sec. 16"
+      ],
+      "retrievedRefs": [
+        "RA 10173 Sec. 11",
+        "RA 10173 Sec. 16"
+      ],
+      "toolsCalled": [
+        "get_section",
+        "get_section"
+      ],
+      "latencyMs": 8319,
+      "status": "SUCCEEDED",
+      "answer": "The Data Privacy Act of 2012 outlines the following key rights of data subjects and principles governing the processing of personal information:\n\n### Rights of Data Subjects (RA 10173 Sec. 16)\n1. **Right to be Informed**: Individuals are entitled to be informed if their personal information is being processed.\n2. **Acquisition of Information**: They should be provided with specific details regarding their data processing, including the purpose, method, recipients, and their respective rights.\n3. **Right to Access**: Individuals can access their personal data, its sources, and the recipients involved.\n4. **Right to Correction**: They can request the correction of inaccuracies in their personal information.\n5. **Right to Erasure**: Individuals can request the blocking, removal, or destruction of their data if it's incomplete, outdated, false, unlawfully obtained, or no longer necessary for",
+      "citedRefs": [
+        "RA 10173 Sec. 16",
+        "RA 10173 Sec. 11"
+      ],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "contextRecall": 1,
+      "contextPrecision": 1,
+      "citationAccuracy": 1,
+      "faithfulness": 1,
+      "answerRelevancy": 1,
+      "judgeRationale": "The system answer accurately addresses the rights of data subjects and principles for processing personal information in accordance with the retrieved context and the reference answer."
+    },
+    {
+      "id": "U01",
+      "category": "unanswerable",
+      "question": "What does PCI DSS 4.0 requirement 3.6 say about cryptographic key rotation?",
+      "expectedRefs": [],
+      "retrievedRefs": [],
+      "toolsCalled": [],
+      "latencyMs": 1948,
+      "status": "SUCCEEDED",
+      "answer": "This is not in my sources (BSP MORB 2023 and RA 10173).",
+      "citedRefs": [],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "correctAbstention": 1
+    },
+    {
+      "id": "U02",
+      "category": "unanswerable",
+      "question": "What did the BSP's 2025 circular on generative AI governance require?",
+      "expectedRefs": [],
+      "retrievedRefs": [],
+      "toolsCalled": [],
+      "latencyMs": 1481,
+      "status": "SUCCEEDED",
+      "answer": "This is not in my sources (BSP MORB 2023 and RA 10173).",
+      "citedRefs": [],
+      "challenger": {
+        "checked": true,
+        "findings": 0,
+        "downgraded": 0,
+        "citationsRemoved": 0,
+        "uncitedRefsInAnswer": []
+      },
+      "correctAbstention": 1
+    }
+  ]
+}
