@@ -6,7 +6,7 @@ The app runs on Vercel and the database on Supabase. Both have free plans. Docke
 
 ## 1. Create the database (Supabase)
 
-1. Create a project on the Free plan in the Singapore region, and save the database password.
+1. Create a project on the Free plan and save the database password. Note its region: the function region in `vercel.json` should match it. It is set to `fra1` (Frankfurt) for a Supabase project in Central EU (`eu-central-1`).
 2. In the project, choose **Connect** and copy two connection strings:
    - **Session pooler** (port 5432), used once from your PC to set up the data.
    - **Transaction pooler** (port 6543), used by the app on Vercel.

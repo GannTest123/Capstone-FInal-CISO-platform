@@ -2,6 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "buildCommand": "prisma generate && next build",
-  "regions": ["sin1"],
+  "regions": ["fra1"],
   "crons": [{ "path": "/api/health", "schedule": "0 1 * * *" }]
 }
