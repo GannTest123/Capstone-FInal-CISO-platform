@@ -4,6 +4,15 @@ A cybersecurity operations platform for a **fictional** Philippine bank, built f
 
 > **All data is synthetic.** Every person, system, vendor, finding and amount is invented and labelled SYNTHETIC in the UI and in exports. No production systems are connected.
 
+## Live demo
+
+**https://ciso-command-center.vercel.app**
+
+- Hosted on Vercel with a Supabase Postgres database (both in Frankfurt, free tier). Deployment guide: [docs/deployment.md](docs/deployment.md).
+- Demo login: graders receive the account and password privately from the author. Credentials are not stored in this repository.
+- AI answers use gpt-4o-mini through the course's OpenAI-compatible gateway; retrieval uses hash embeddings.
+- Everything on the site is synthetic: the bank, people, vendors, findings and amounts are invented.
+
 ## Quick start (local)
 
 Requirements: Node 22, Postgres 16 with pgvector, `pdftotext` (poppler-utils).
@@ -90,6 +99,8 @@ Keys are read only on the server; nothing is sent to the browser. For better ret
 - [docs/04-roadmap.md](docs/04-roadmap.md): phases
 - [docs/deployment.md](docs/deployment.md): hosting on Vercel and Supabase
 - [docs/evaluation/README.md](docs/evaluation/README.md): capstone evidence (before/after, debugged failure, prompt comparison)
+- [docs/evaluation/ragas.md](docs/evaluation/ragas.md): RAGAS evaluation of the RAG answers, compared with the project's own judge, and run-to-run variance
+- [docs/evaluation/guardrails.md](docs/evaluation/guardrails.md): screenshots of the guardrails (unsafe request, prompt injection, escalation, off-topic)
 
 ## Content and licensing
 

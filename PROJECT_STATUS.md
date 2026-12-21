@@ -4,7 +4,7 @@ Last updated: 2026-12-20. Phase 1 (capstone build). All data synthetic.
 
 ## Summary
 
-Phase 1 is functionally complete. All 45 navigation pages work against a seeded Postgres database, every dashboard number is computed from records, and the AI Deputy CISO answers with citations and traces. The real-model evaluation is done on gpt-4o-mini (course Vocareum gateway): prompt variant B chosen, agents 14/21 → 17/21 after two rounds of fixes, abstention on unanswerable questions 0% → 100%. Runs v2–v4 used prompt variant C by mistake (the evaluation script's default); the final run, v4-B, uses B, the app's default, and also scores 17/21 (see `docs/evaluation/README.md`, section 0). Hosting changes for Vercel + Supabase are included (see `docs/deployment.md`).
+Phase 1 is functionally complete. All 45 navigation pages work against a seeded Postgres database, every dashboard number is computed from records, and the AI Deputy CISO answers with citations and traces. The real-model evaluation is done on gpt-4o-mini (course Vocareum gateway): prompt variant B chosen, agents 14/21 → 17/21 after two rounds of fixes, abstention on unanswerable questions 0% → 100%. Runs v2–v4 used prompt variant C by mistake (the evaluation script's default); the final run, v4-B, uses B, the app's default, and also scores 17/21 (see `docs/evaluation/README.md`, section 0). Live at https://ciso-command-center.vercel.app (Vercel + Supabase, Frankfurt; guide: `docs/deployment.md`). RAGAS 0.4.4 evaluation added (`docs/evaluation/ragas.md`) and guardrail screenshots (`docs/evaluation/guardrails.md`).
 
 ## Checks (2026-12-19)
 
@@ -43,7 +43,9 @@ Phase 1 is functionally complete. All 45 navigation pages work against a seeded 
 |---|---|
 | Manual check of the LLM judge (5 judged items) | Gann scores `capstone-review/golden-set-and-judge-review.xlsx`, then re-run with `--hand-checked` |
 | Remaining agent failures in v4-B: S05, S09, S14, S19 | Next iteration (see evaluation README) |
-| Deploy to Vercel + Supabase | Gann creates the accounts; merge `real-model-eval` into main |
+| Eval tracing (Langfuse or LangSmith, named in the course spec) | Gann creates a Langfuse account; then wire tracing into the orchestrator |
+| Grader access to the live site | Gann sends the demo login privately |
+| Demo video | Gann, after everything else |
 | Review of golden answers | Gann (domain review) |
 | Semantic embeddings (`EMBEDDING_PROVIDER=local`) and re-run retrieval eval | Run on Gann's machine (Hugging Face blocked in build container) |
 | Fix R22 regression (synonym expansion) | Code change + re-run |
@@ -51,7 +53,7 @@ Phase 1 is functionally complete. All 45 navigation pages work against a seeded 
 
 ## Known issues and limitations
 
-1. **One run per version** on the real model; differences under about 5 points are within run-to-run noise. The mock-provider sections measure the harness only.
+1. **One run per version** on the real model; a repeat run on identical code (v5-B vs v4-B) moved scores by up to 13 points, so differences under about 10 points are noise (`docs/evaluation/ragas.md`). The mock-provider sections measure the harness only.
 2. **Hash embeddings:** lexical retrieval only in this environment.
 3. **Relevance vs provenance:** the Audit Challenger confirms that a citation was retrieved, not that it is relevant. Example: an examination-readiness answer quoted MORB Sec. 143.
 4. **R22 regression:** "breach" synonym expansion (added to fix S19) now misroutes the RA 10173 Sec. 30 question.
@@ -63,7 +65,5 @@ Phase 1 is functionally complete. All 45 navigation pages work against a seeded 
 ## Next steps
 
 1. Gann reviews `eval/golden-rag.json` reference answers and scores the judge sample.
-2. Merge `real-model-eval` (includes `vercel-hosting`) into main, then deploy (guide: `docs/deployment.md`).
-3. Fix S14 (tool-failure wording) and S19 (called get_section instead of search_regulations), fix R22, re-run.
-4. Confirm with the instructor that the custom evaluation script is acceptable in place of RAGAS / DeepEval, and that the Vocareum key may be used on the public site.
-5. Demo video last.
+2. Fix S14 (tool-failure wording) and S19 (called get_section instead of search_regulations), fix R22, re-run.
+3. Demo video last.

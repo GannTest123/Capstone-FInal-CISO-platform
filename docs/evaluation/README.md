@@ -9,6 +9,8 @@ Week 23 brief requirements and where each is met:
 | 2–3 prompt variants | `src/server/ai/prompts.ts`: variants A, B, C; [prompt-comparison.md](prompt-comparison.md) | Met (real model; B chosen) |
 | Before / after evidence | Section 0 (real model, gpt-4o-mini) and sections 1–3 (mock harness); raw files in `eval/results/` | Met |
 | One debugged failure | [failure-case.md](failure-case.md) (scenario S19) | Met |
+| Standard evaluation framework (course spec: RAGAS or DeepEval) | [ragas.md](ragas.md): RAGAS 0.4.4 on run v5-B (faithfulness 78.0%, answer relevancy 67.6%, context precision 58.2%, context recall 79.3%), side by side with the project's own judge | Met (eval tracing with Langfuse / LangSmith not set up yet) |
+| Guardrail evidence | [guardrails.md](guardrails.md): screenshots of unsafe, injection, escalation and off-topic handling | Met |
 
 ## 0. Real model: baseline vs two rounds of fixes (main evidence)
 
@@ -54,6 +56,8 @@ Still failing in v4 (reported, not hidden; v4-B fails S05, S09 and S14 the same 
 | Latency p50 | 5.1 s | 5.5 s | 5.1 s | 5.4 s |
 
 The clear gain is abstention: in v2 the model invented "The BSP has not issued a circular…" for U02; from v3 it says the topic is not in its sources. The cost in v3 was over-abstention on R19 and R22 when retrieval missed the section; v4 recovered answer relevancy. Faithfulness and recall move by a few points between runs because the model writes its own search queries; with one run per version, differences under about 5 points should be treated as noise.
+
+**Repeat run and RAGAS.** A second run on identical code (v5-B, 2026-12-20) scored faithfulness 69.4%, context recall 71.9% and citation accuracy 50.0%, up to 13 points below v4-B, with abstention still 100%. Single-run differences under about 10 points are therefore noise, not progress or regression. The same v5-B answers were also scored with RAGAS: faithfulness 78.0%, answer relevancy 67.6%, context precision 58.2%, context recall 79.3%. Details and the per-question comparison are in [ragas.md](ragas.md).
 
 Manual review of the judge: not yet done. After Gann scores the sample in `capstone-review/golden-set-and-judge-review.xlsx`, re-run with `--hand-checked "R03,R09,R14,R20,U01"` so the report records it.
 
@@ -110,7 +114,7 @@ Run on the real model; B was chosen as the default. Results, per-input outputs a
 
 ## 5. Known evaluation limitations
 
-1. One run per version on the real model; small differences are within run-to-run noise. Sections 1–3 use the mock provider, whose agent metrics reflect deterministic planning.
+1. One run per version on the real model; a repeat run on identical code moved scores by up to 13 points (see [ragas.md](ragas.md)), so differences under about 10 points are within run-to-run noise. Sections 1–3 use the mock provider, whose agent metrics reflect deterministic planning.
 2. Hash embeddings: lexical, not semantic. Semantic retrieval (`EMBEDDING_PROVIDER=local`) could not be downloaded in the build container (Hugging Face blocked) and should be run on Gann's machine.
 3. The LLM judge (gpt-4o-mini, the same model as the system) still needs a manual check of a sample; a judge from a different model family would be stronger but the course key allows only gpt-4o-mini.
 4. Golden answers were drafted from the regulation text by the builder and need a domain review by Gann.
