@@ -48,4 +48,6 @@ Tracing is off when the keys are missing. `LANGFUSE_TRACING=false`, or `--no-tra
 
 Tests: `tests/tracing.test.ts` checks the batch structure (nesting, token usage), PII masking, that the key is not in the body, scores, and that an unreachable Langfuse does not break a run.
 
-Connection check (2026-12-21): `scripts/langfuse-check.ts` sent a test trace to Langfuse Cloud and read it back. A run of the 21 agent scenarios on the offline mock model (label `tracing-check-mock`) then produced traces `eval-agents:S01` to `S21` in Langfuse. This run checks the tracing only; it says nothing about model quality. A traced run on the real model is still to be done.
+Connection check (2026-12-21): `scripts/langfuse-check.ts` sent a test trace to Langfuse Cloud and read it back. A run of the 21 agent scenarios on the offline mock model (label `tracing-check-mock`) then produced traces `eval-agents:S01` to `S21` in Langfuse. This run checks the tracing only; it says nothing about model quality.
+
+Real-model run (2026-12-21, gpt-4o-mini, prompt variant B, label `v11-B-traced`): 18 of 21 scenarios passed (S05, S14 and S19 failed). All 21 traces are in Langfuse with a `scenario_pass` score matching the local result. Raw results: `eval/results/agents-v11-B-traced.json` and `.md`. This is a single run made to show the tracing; the final reported results remain the 3-run means in [README.md](README.md).
