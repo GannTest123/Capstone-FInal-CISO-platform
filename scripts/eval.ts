@@ -129,7 +129,7 @@ async function ragSuite() {
     const regCites = r.output.findings.flatMap((f) => f.citations).filter((c: any) => c.kind === "regulation").map((c: any) => c.ref);
     const mentioned = [...new Set((r.output.answer.match(/(?:MORB|RA 10173) (?:Sec\.|App\.) \d+/g) ?? []))];
     const citedRefs = [...new Set([...regCites, ...mentioned])];
-    const row: any = { id: g.id, category: g.category, question: g.question, expectedRefs: g.expectedRefs, retrievedRefs: [...new Set(refs)], toolsCalled: r.toolsCalled, latencyMs: r.latencyMs, status: r.status, answer: r.output.answer.slice(0, 900), citedRefs, challenger: r.challenger, reference: g.reference, contexts: chunks.map((c) => `[${c.sectionRef}] ${c.content}`) }; // contexts + reference feed the RAGAS run (eval/ragas_eval.py)
+    const row: any = { id: g.id, category: g.category, question: g.question, expectedRefs: g.expectedRefs, retrievedRefs: [...new Set(refs)], toolsCalled: r.toolsCalled, latencyMs: r.latencyMs, status: r.status, answer: r.output.answer, citedRefs, challenger: r.challenger, reference: g.reference, contexts: chunks.map((c) => `[${c.sectionRef}] ${c.content}`) }; // contexts + reference feed the RAGAS run (eval/ragas_eval.py). v8: the full answer is saved; up to v7 it was cut at 900 characters in this file (the LLM judge always saw the full answer)
     if (answerable) {
       row.contextRecall = exp.size ? [...exp].filter((e) => refs.map(norm).includes(e)).length / exp.size : 0;
       row.contextPrecision = refs.length ? refs.filter((x) => exp.has(norm(x))).length / refs.length : 0;

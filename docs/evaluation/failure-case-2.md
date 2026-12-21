@@ -30,7 +30,8 @@ This is the worst kind of error for a compliance tool: the citation was right (M
 | v4-B (before) | 24 hours | 78.3% | 62.9% |
 | v5-B (before, repeat) | 24 hours | 69.4% | 50.0% |
 | v6-B (after) | 2 hours, MORB Sec. 148 | 84.7% | 72.3% |
-| v7-B (after, final) | 2 hours, MORB Sec. 148 | 90.0% | 80.0% |
+| v7-B (after) | 2 hours, MORB Sec. 148 | 90.0% | 80.0% |
+| v8-B, v9-B, v10-B (after, final code, reviewed references) | 2 hours in all three runs | mean 85.6% | mean 72.1% |
 
 Because 80% of chunks were affected, the fix also helped questions beyond R02. Other v6 changes (no guessed appendix numbers, search before abstaining, the R22 retrieval fix) contributed too, so the suite gain is not all from this fix; R02 itself is fully explained by it.
 

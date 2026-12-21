@@ -2,20 +2,22 @@
 
 The course's project specification asks for a standard evaluation framework. This page scores the RAG answers with **RAGAS 0.4.4** and puts the result next to the project's own LLM-judge scores for the **same answers**, so the two methods can be compared directly.
 
-## Final result: before and after the v6–v7 fixes
+## Final result: before and after the fixes
 
-RAGAS was run twice: on `real-v5-B` (before) and on `real-v7-B` (final, after the fixes in [README.md](README.md) section 0, including [debugged failure 2](failure-case-2.md)). Same 25 answerable questions, same RAGAS judge and embeddings.
+RAGAS was run on `real-v5-B` (before the fixes) and on three runs of the final code with the reviewed reference answers (`real-v8-B`, `real-v9-B`, `real-v10-B`). An earlier single run on the final code with the draft reference answers (`real-v7-B`) is kept for reference. Same 25 answerable questions, same RAGAS judge (gpt-4o-mini) and embeddings.
 
-| Metric | RAGAS v5-B (before) | RAGAS v7-B (final) | Project judge v5-B | Project judge v7-B |
-|---|---|---|---|---|
-| Faithfulness | 78.0% | **88.3%** | 69.4% | **90.0%** |
-| Answer relevancy | 67.6% | **81.7%** | 80.4% | **95.2%** |
-| Context precision | 58.2% | **68.3%** | 46.3% | **60.6%** |
-| Context recall | 79.3% | **96.0%** | 71.9% | **92.7%** |
+| Metric | v5-B (before) | v7-B (draft refs) | v8-B | v9-B | v10-B | Final mean (v8–v10) |
+|---|---|---|---|---|---|---|
+| Faithfulness | 78.0% | 88.3% | 90.0% | 87.1% | 85.4% | **87.5%** |
+| Answer relevancy | 67.6% | 81.7% | 76.0% | 82.3% | 77.1% | **78.5%** |
+| Context precision | 58.2% | 68.3% | 72.3% | 73.2% | 73.2% | **72.9%** |
+| Context recall | 79.3% | 96.0% | 93.3% | 88.0% | 82.0% | **87.8%** |
 
-Both scoring methods move in the same direction by 10–21 points, more than the run-to-run spread measured below, so the improvement is not just noise. R19 and R22, which scored 0 on every metric before, now score 100% faithfulness and recall. Per-question scores: [`eval/results/ragas-real-v7-B.md`](../../eval/results/ragas-real-v7-B.md).
+Every final run beats the "before" run on all four RAGAS metrics, and the project's own judge moves the same way (faithfulness 69.4% in v5-B against a final mean of 85.6%; see [README.md](README.md) section 0). R19 and R22, which scored 0 on every metric before, now reach 100% context recall in every final run and 75–100% faithfulness.
 
-The two judges still disagree on single answers: in v7-B, R06 gets faithfulness 100% from RAGAS and 0% from the project judge, and R07 gets 0% from RAGAS and 50% from the project judge. R06, R07, R14 and R24 are the best candidates for the manual judge review.
+Two caveats. Up to v7-B the results file cut each answer at 900 characters, so RAGAS scored shortened versions of the longest answers (R10, R13, R20, R23, R24); from v8-B it stores the full answer. And from v8-B the reference answers are the reviewed ones, which RAGAS uses for context precision and recall, so v7-B and v8–v10 are not strictly comparable on those two metrics.
+
+The two judges still disagree on single answers (for example R06 and R07 in v7-B), which is why the manual judge check matters.
 
 The rest of this page describes the first RAGAS run (v5-B) and what it showed.
 
