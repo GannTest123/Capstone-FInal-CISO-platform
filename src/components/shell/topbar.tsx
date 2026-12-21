@@ -84,7 +84,7 @@ export function Topbar({ user, nav, notifications }: { user: { name: string; rol
       <div className="relative">
         <button type="button" onClick={() => setOpen(open === "user" ? null : "user")} className="flex items-center gap-2 rounded-[12px] px-1.5 py-1 hover:bg-panel-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-[12px] bg-brand text-[12px] font-bold text-white">{user.name.split(" ").map((p) => p[0]).slice(0, 2).join("")}</span>
-          <span className="hidden text-left leading-tight xl:block"><span className="block text-[13px]">{user.name}</span><span className="block text-[11px] text-muted">{user.roleName} · {user.departmentCode}</span></span>
+          <span className="hidden text-left leading-tight xl:block"><span className="block text-[13px]">{user.name}</span><span className="block text-[11px] text-muted">{user.roleName}{user.departmentCode !== user.roleName && ` · ${user.departmentCode}`}</span></span>
         </button>
         {open === "user" && (
           <div className="absolute right-0 top-11 w-48 glass-solid rounded-[16px] p-1">

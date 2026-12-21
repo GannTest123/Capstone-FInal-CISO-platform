@@ -52,7 +52,7 @@ function NavBody({ nav, collapsed, user, onNavigate }: { nav: NavGroup[]; collap
       {!collapsed && (
         <div className="mx-3 mb-2 rounded-[15px] bg-gradient-to-br from-brand/35 to-ai/20 p-3">
           <div className="text-[13px] font-semibold">{user.name}</div>
-          <div className="text-[12px] text-muted">{user.roleName} · {user.departmentCode}</div>
+          <div className="text-[12px] text-muted">{user.roleName}{user.departmentCode !== user.roleName && ` · ${user.departmentCode}`}</div>
           <div className="mt-1 text-[11.5px] text-muted">Synthetic demonstration data</div>
         </div>
       )}
