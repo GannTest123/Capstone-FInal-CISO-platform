@@ -88,6 +88,7 @@ Keys are read only on the server; nothing is sent to the browser. For better ret
 | `npm run eval -- agents --label x` | 21 agent scenarios |
 | `npm run eval -- prompts --provider openai` | Prompt variant A/B/C comparison (needs a real model; `anthropic` also works) |
 | `npm run ask -- "question"` | Ask the Deputy CISO from the terminal |
+| `npx tsx scripts/langfuse-check.ts` | Check the Langfuse tracing connection (evaluation runs are traced when `LANGFUSE_*` keys are set; see `docs/evaluation/tracing.md`) |
 | `npm run jobs [expire\|snapshot\|sync\|all]` | Background jobs: expire risk acceptances, monthly KPI snapshot, mock integration sync |
 
 ## Documentation

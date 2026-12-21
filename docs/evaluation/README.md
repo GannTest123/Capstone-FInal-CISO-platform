@@ -9,7 +9,8 @@ Week 23 brief requirements and where each is met:
 | 2–3 prompt variants | `src/server/ai/prompts.ts`: variants A, B, C; [prompt-comparison.md](prompt-comparison.md) | Met (real model; B chosen) |
 | Before / after evidence | Section 0 (real model, gpt-4o-mini) and sections 1–3 (mock harness); raw files in `eval/results/` | Met |
 | One debugged failure | [failure-case.md](failure-case.md) (scenario S19) and [failure-case-2.md](failure-case-2.md) (R02, truncated passages) | Met |
-| Standard evaluation framework (course spec: RAGAS or DeepEval) | [ragas.md](ragas.md): RAGAS 0.4.4 on runs v5-B to v10-B (final, mean of 3 runs: faithfulness 87.5%, answer relevancy 78.5%, context precision 72.9%, context recall 87.8%), side by side with the project's own judge | Met (eval tracing with Langfuse / LangSmith not set up yet) |
+| Standard evaluation framework (course spec: RAGAS or DeepEval) | [ragas.md](ragas.md): RAGAS 0.4.4 on runs v5-B to v10-B (final, mean of 3 runs: faithfulness 87.5%, answer relevancy 78.5%, context precision 72.9%, context recall 87.8%), side by side with the project's own judge | Met |
+| Eval tracing (course spec: Langfuse or LangSmith) | [tracing.md](tracing.md): every agent run and evaluation run is traced in Langfuse, with the evaluation scores attached to each trace | Met |
 | Guardrail evidence | [guardrails.md](guardrails.md): screenshots of unsafe, injection, escalation and off-topic handling | Met |
 
 ## 0. Real model: baseline vs four rounds of fixes (main evidence)

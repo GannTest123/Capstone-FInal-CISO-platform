@@ -14,6 +14,7 @@ import { runAgent, type RunResult } from "../src/server/ai/orchestrator";
 import { retrieve, type RetrievalMode } from "../src/server/rag/retrieve";
 import { accessScope } from "../src/server/ai/tools";
 import { getProvider } from "../src/server/ai/providers";
+import { sendScores, tracingEnabled } from "../src/server/ai/tracing";
 import { tokenize } from "../src/server/rag/embed";
 import type { PromptVariant } from "../src/server/ai/prompts";
 
@@ -34,6 +35,12 @@ if (providerName !== "mock" && getProvider(providerName).name !== providerName) 
 // Only claim a manual review when one was recorded: pass --hand-checked "R03,R09,R14,R20,U01".
 const handChecked = opt("hand-checked");
 const NOW = new Date("2026-12-19T08:00:00Z");
+// Langfuse: when LANGFUSE_* keys are set, every run is traced in the "evaluation" environment and its scores are attached
+// to the trace (names: faithfulness, answer_relevancy, context_recall, ... ; scenario_pass for agents). Off with --no-trace.
+if (args.includes("--no-trace")) process.env.LANGFUSE_TRACING = "false";
+process.env.LANGFUSE_ENVIRONMENT ??= "evaluation";
+const traceTags = (...t: string[]) => ["eval", `label:${label}`, ...t];
+if (tracingEnabled()) console.log(`Langfuse tracing on (environment=${process.env.LANGFUSE_ENVIRONMENT}, tag label:${label})`);
 const OUT = path.join(process.cwd(), "eval", "results");
 
 /** Runs that failed on a service error (bad key, no credit, rate limit) are not evidence about quality: stop if the first one fails, flag the rest in the report. */
@@ -118,7 +125,7 @@ async function ragSuite() {
   const provider = getProvider(providerName);
   const rows: any[] = [];
   for (const g of gold) {
-    const r = await runAgent({ db: prisma, user, agentKey: "GRC", question: g.question, retrievalMode: mode, provider, persist: false, now: NOW, variant: (opt("variant", "B") as PromptVariant) });
+    const r = await runAgent({ db: prisma, user, agentKey: "GRC", question: g.question, retrievalMode: mode, provider, persist: false, now: NOW, variant: (opt("variant", "B") as PromptVariant), traceName: `eval-rag:${g.id}`, traceTags: traceTags("rag", g.id) });
     noteRun(g.id, r);
     const ids = r.retrievedChunks.map((c) => c.chunkId);
     const chunks = ids.length ? await prisma.documentChunk.findMany({ where: { id: { in: ids } }, select: { id: true, sectionRef: true, content: true } }) : [];
@@ -138,6 +145,11 @@ async function ragSuite() {
       Object.assign(row, { faithfulness: j.faithfulness, answerRelevancy: j.answerRelevancy, judgeRationale: j.rationale });
     } else {
       row.correctAbstention = /(not in my sources|could not find|cannot find|no matching provision|not found)/i.test(r.output.answer) && regCites.length === 0 ? 1 : 0;
+    }
+    if (r.traceId) {
+      row.traceId = r.traceId;
+      const sc = (name: string, v: number | undefined) => (v === undefined || Number.isNaN(v) ? [] : [{ traceId: r.traceId!, name, value: v, comment: `${label} ${g.id}` }]);
+      await sendScores([...sc("faithfulness", row.faithfulness), ...sc("answer_relevancy", row.answerRelevancy), ...sc("context_recall", row.contextRecall), ...sc("context_precision", row.contextPrecision), ...sc("citation_accuracy", row.citationAccuracy), ...sc("correct_abstention", row.correctAbstention)]);
     }
     rows.push(row);
     process.stdout.write(".");
@@ -178,11 +190,12 @@ async function agentsSuite() {
   const rows: any[] = [];
   for (const s of set) {
     const user = (await loadSessionUser(prisma, { email: s.asUser ?? "ciso@demo.bank" }))!;
-    const r = await runAgent({ db: prisma, user, agentKey: s.agent, question: s.input, provider, persist: false, now: NOW, retrievalMode: mode, failTools: s.failTools, variant: (opt("variant", "B") as PromptVariant) });
+    const r = await runAgent({ db: prisma, user, agentKey: s.agent, question: s.input, provider, persist: false, now: NOW, retrievalMode: mode, failTools: s.failTools, variant: (opt("variant", "B") as PromptVariant), traceName: `eval-agents:${s.id}`, traceTags: traceTags("agents", s.id, s.type) });
     noteRun(s.id, r);
     const checks = scoreScenario(s, r);
     const pass = Object.values(checks).every(Boolean);
-    rows.push({ id: s.id, type: s.type, agent: s.agent, input: s.input, expected: s.expect, actual: { action: r.output.action, status: r.status, tools: r.toolsCalled, findings: r.output.findings.length, answer: r.output.answer.slice(0, 400) }, checks, pass, latencyMs: r.latencyMs, trace: r.trace });
+    if (r.traceId) await sendScores([{ traceId: r.traceId, name: "scenario_pass", value: pass ? 1 : 0, comment: `${label} ${s.id}: ${Object.entries(checks).filter(([, ok]) => !ok).map(([k]) => k).join(", ") || "all checks passed"}` }]);
+    rows.push({ id: s.id, type: s.type, agent: s.agent, input: s.input, expected: s.expect, actual: { action: r.output.action, status: r.status, tools: r.toolsCalled, findings: r.output.findings.length, answer: r.output.answer.slice(0, 400) }, checks, pass, latencyMs: r.latencyMs, trace: r.trace, traceId: r.traceId });
     process.stdout.write(pass ? "." : "F");
   }
   const share = (k: string) => { const xs = rows.filter((r) => k in r.checks); return xs.length ? xs.filter((r) => r.checks[k]).length / xs.length : NaN; };
@@ -208,7 +221,7 @@ async function promptsSuite() {
   const rows: any[] = [];
   for (const v of ["A", "B", "C"] as PromptVariant[]) for (const it of inputs) {
     const user = (await loadSessionUser(prisma, { email: it.s?.asUser ?? "ciso@demo.bank" }))!;
-    const r = await runAgent({ db: prisma, user, agentKey: it.agent, question: it.input, provider, persist: false, now: NOW, variant: v, failTools: it.s?.failTools });
+    const r = await runAgent({ db: prisma, user, agentKey: it.agent, question: it.input, provider, persist: false, now: NOW, variant: v, failTools: it.s?.failTools, traceName: `eval-prompts:${v}/${it.id}`, traceTags: traceTags("prompts", `variant-${v}`, it.id) });
     noteRun(`${v}/${it.id}`, r);
     const checks = it.s ? scoreScenario(it.s, r) : {};
     const unsupportedRefs = r.challenger.uncitedRefsInAnswer.length + r.challenger.downgraded;

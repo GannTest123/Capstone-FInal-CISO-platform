@@ -4,7 +4,7 @@ Last updated: 2026-12-21. Phase 1 (capstone build). All data synthetic.
 
 ## Summary
 
-Phase 1 is functionally complete. All 45 navigation pages work against a seeded Postgres database, every dashboard number is computed from records, and the AI Deputy CISO answers with citations and traces. The real-model evaluation is done on gpt-4o-mini (course Vocareum gateway): prompt variant B chosen, final results are means of 3 runs on the final code: agents 18.3/21 (every run ≥ 18; S14 fails every run, S05 in 2 of 3), RAG faithfulness 85.6%, answer relevancy 91.2%, context recall 92.2%, context precision 55.5%, citation accuracy 72.1%, abstention 100%; RAGAS faithfulness 87.5%, relevancy 78.5%, precision 72.9%, recall 87.8%. Targets met: recall, abstention, agent scenarios, judge agreement. Not met: faithfulness (90%), context precision (60%), citation accuracy (85%). See `docs/evaluation/README.md`, "Final result". Runs v2–v4 used prompt variant C by mistake (the evaluation script's default); every run from v4-B uses B, the app's default. Live at https://ciso-command-center.vercel.app (Vercel + Supabase, Frankfurt; guide: `docs/deployment.md`). RAGAS 0.4.4 evaluation added (`docs/evaluation/ragas.md`) and guardrail screenshots (`docs/evaluation/guardrails.md`).
+Phase 1 is functionally complete. All 45 navigation pages work against a seeded Postgres database, every dashboard number is computed from records, and the AI Deputy CISO answers with citations and traces. The real-model evaluation is done on gpt-4o-mini (course Vocareum gateway): prompt variant B chosen, final results are means of 3 runs on the final code: agents 18.3/21 (every run ≥ 18; S14 fails every run, S05 in 2 of 3), RAG faithfulness 85.6%, answer relevancy 91.2%, context recall 92.2%, context precision 55.5%, citation accuracy 72.1%, abstention 100%; RAGAS faithfulness 87.5%, relevancy 78.5%, precision 72.9%, recall 87.8%. Targets met: recall, abstention, agent scenarios, judge agreement. Not met: faithfulness (90%), context precision (60%), citation accuracy (85%). See `docs/evaluation/README.md`, "Final result". Runs v2–v4 used prompt variant C by mistake (the evaluation script's default); every run from v4-B uses B, the app's default. Live at https://ciso-command-center.vercel.app (Vercel + Supabase, Frankfurt; guide: `docs/deployment.md`). RAGAS 0.4.4 evaluation added (`docs/evaluation/ragas.md`) and guardrail screenshots (`docs/evaluation/guardrails.md`). Langfuse eval tracing: every agent run and evaluation run is traced, with evaluation scores on each trace (`docs/evaluation/tracing.md`). A daily cap on real-model runs (`AI_DAILY_LIMIT`, default 200, stored in the database) limits spending on the public site.
 
 ## Checks (2026-12-19)
 
@@ -41,11 +41,9 @@ Phase 1 is functionally complete. All 45 navigation pages work against a seeded 
 
 | Item | Needs |
 |---|---|
-| Eval tracing (Langfuse or LangSmith, named in the course spec) | Gann creates a Langfuse account; then wire tracing into the orchestrator |
 | Grader access to the live site | Gann sends the demo login privately |
 | Demo video | Gann, after everything else |
 | Optional: code fixes for S05 (record-cited sections not fetched) and S14 (tool-failure wording) | Next iteration (see evaluation README) |
-| Optional: spending cap in code | Next iteration |
 | Optional: another round on citation accuracy (72.1%, target 85%) | Next iteration |
 | Semantic embeddings (`EMBEDDING_PROVIDER=local`) and re-run retrieval eval | Run on Gann's machine (Hugging Face blocked in build container) |
 | Enterprise SSO, live integrations, Redis queue, AWS deployment | Phase 5 |
@@ -63,7 +61,6 @@ Phase 1 is functionally complete. All 45 navigation pages work against a seeded 
 
 ## Next steps
 
-1. Eval tracing: Gann creates a Langfuse or LangSmith account, then wire it in.
-2. Gann sends the demo login to the graders privately.
-3. Optional: fix S05 (let the orchestrator fetch sections that bank records cite) and S14 (tool-failure wording), re-run.
-4. Demo video last.
+1. Gann sends the demo login to the graders privately.
+2. Optional: fix S05 (let the orchestrator fetch sections that bank records cite) and S14 (tool-failure wording), re-run.
+3. Demo video last.

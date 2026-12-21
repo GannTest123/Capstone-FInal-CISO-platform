@@ -47,6 +47,7 @@ The migrations turn on row level security for every table, with no policies. Tha
    | `OPENAI_MODEL` | `gpt-4o-mini` |
    | `OPENAI_API_KEY` | the Vocareum key |
    | `AI_DAILY_LIMIT` | most agent runs per day for all users together (default 200) |
+   | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` | optional: Langfuse tracing ([evaluation/tracing.md](evaluation/tracing.md)) |
 
 3. Deploy, open the address, sign in, and ask the AI Deputy CISO one question.
 

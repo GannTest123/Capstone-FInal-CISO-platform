@@ -11,6 +11,7 @@ import { getProvider, costUsd, type LlmProvider } from "./providers";
 import { inputGuardrails } from "./guardrails";
 import { toolDefsFor, runTool, DELEGATE_TOOL, type ToolContext } from "./tools";
 import { coreQuestion, type RetrievalMode } from "../rag/retrieve";
+import { RunTracer, tracingEnabled } from "./tracing";
 
 export const MAX_TOOL_CALLS = 8;
 const MAX_ITERATIONS = 5;
@@ -39,8 +40,10 @@ export interface RunOptions {
   variant?: PromptVariant; retrievalMode?: RetrievalMode; provider?: LlmProvider; parentId?: string | null;
   failTools?: string[]; now?: Date; history?: Anthropic.MessageParam[]; persist?: boolean; enableChallenger?: boolean;
   shared?: { retrieved: ToolContext["retrieved"]; records: ToolContext["records"] };
+  /** Langfuse: set by the caller of a delegated run; top-level runs create their own tracer when tracing is configured. */
+  tracer?: RunTracer | null; traceParentId?: string; traceName?: string; traceTags?: string[];
 }
-export interface RunResult { executionId: string | null; output: AgentOutput; trace: TraceEvent[]; latencyMs: number; toolsCalled: string[]; retrievedChunks: { chunkId: string; sectionRef: string | null }[]; status: string; tokens: { input: number; output: number }; costUsd: number; challenger: ChallengerReport; delegatedTools: string[] }
+export interface RunResult { executionId: string | null; output: AgentOutput; trace: TraceEvent[]; latencyMs: number; toolsCalled: string[]; retrievedChunks: { chunkId: string; sectionRef: string | null }[]; status: string; tokens: { input: number; output: number }; costUsd: number; challenger: ChallengerReport; delegatedTools: string[]; traceId: string | null }
 
 const truncate = (v: unknown, n = 1500) => { const s = typeof v === "string" ? v : JSON.stringify(v); return s.length > n ? s.slice(0, n) + "…" : s; };
 
@@ -55,7 +58,18 @@ export async function runAgent(opts: RunOptions): Promise<RunResult> {
   const t0 = Date.now();
   const trace: TraceEvent[] = [];
   let step = 0;
-  const ev = (e: Omit<TraceEvent, "step">) => trace.push({ step: ++step, ...e });
+  // Langfuse: one trace per top-level run; specialists add their spans to the same trace.
+  const ownsTracer = opts.tracer === undefined && depth === 0 && tracingEnabled();
+  const tracer: RunTracer | null = opts.tracer ?? (ownsTracer ? new RunTracer() : null);
+  const agentSpan = tracer?.span(`agent:${def.key}`, opts.traceParentId, { input: opts.question, metadata: { agent: def.key, depth, promptVariant: variant, provider: provider.name, model: provider.model } });
+  const ev = (e: Omit<TraceEvent, "step">, llm?: { input: unknown; output: unknown; model: string }) => {
+    trace.push({ step: ++step, ...e });
+    if (!tracer || e.type === "delegate") return; // delegation spans are opened before the specialist runs (below)
+    const end = new Date();
+    const start = new Date(end.getTime() - (e.ms ?? 0));
+    if (llm) tracer.generation(e.name, agentSpan, { start, end, model: llm.model, usage: e.tokens, input: llm.input, output: llm.output });
+    else tracer.span(`${e.type}:${e.name}`, agentSpan, { start, end, input: e.input, output: e.output, level: e.type === "error" ? "ERROR" : e.type === "guardrail" && e.name !== "input" ? "WARNING" : "DEFAULT" });
+  };
   const ctx: ToolContext = {
     db, user, retrievalMode: opts.retrievalMode ?? "hybrid", now: opts.now ?? new Date(),
     retrieved: opts.shared?.retrieved ?? new Map(), records: opts.shared?.records ?? new Set(), failTools: new Set(opts.failTools ?? []),
@@ -95,7 +109,8 @@ export async function runAgent(opts: RunOptions): Promise<RunResult> {
       const res = await provider.create({ system, messages, tools, agentKey: def.key, jsonOutput: true });
       tokens.input += res.usage.input; tokens.output += res.usage.output;
       const uses = res.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
-      ev({ type: "llm_call", name: `${provider.name}:${res.model}`, ms: Date.now() - ts, tokens: res.usage, output: uses.length ? uses.map((u) => `${u.name}(${truncate(u.input, 200)})`) : truncate(res.content.map((b: any) => b.text ?? "").join(""), 600) });
+      ev({ type: "llm_call", name: `${provider.name}:${res.model}`, ms: Date.now() - ts, tokens: res.usage, output: uses.length ? uses.map((u) => `${u.name}(${truncate(u.input, 200)})`) : truncate(res.content.map((b: any) => b.text ?? "").join(""), 600) },
+        tracer ? { model: res.model, input: { system, messages }, output: res.content } : undefined);
       if (res.stopReason === "refusal") { output = refusal("REFUSE", "The model declined this request."); status = "BLOCKED"; return await finish(); }
       if (!uses.length && !nudged && it < MAX_ITERATIONS - 1 && needsCorpusSearch(question, res.content, tools.map((t) => t.name), ctx.retrieved.size, toolsCalled)) {
         // v6/v7 guard: the model answered a regulatory question (or said "not in my sources") without searching the corpus
@@ -120,10 +135,12 @@ export async function runAgent(opts: RunOptions): Promise<RunResult> {
         toolsCalled.push(u.name);
         if (u.name === "delegate") {
           const inp = u.input as { agentKey: string; task: string };
-          const sub = AGENTS.find((a) => a.key === inp.agentKey) ? await runAgent({ ...opts, agentKey: inp.agentKey, question: inp.task, parentId: exec?.id ?? "eval", history: [], shared: { retrieved: ctx.retrieved, records: ctx.records }, provider, enableChallenger: false }) : null;
+          const dSpan = tracer?.span(`delegate:${inp.agentKey}`, agentSpan, { input: inp.task });
+          const sub = AGENTS.find((a) => a.key === inp.agentKey) ? await runAgent({ ...opts, agentKey: inp.agentKey, question: inp.task, parentId: exec?.id ?? "eval", history: [], shared: { retrieved: ctx.retrieved, records: ctx.records }, provider, enableChallenger: false, tracer, traceParentId: dSpan }) : null;
           const r = sub ? { agent: inp.agentKey, answer: sub.output.answer, findings: sub.output.findings, missingEvidence: sub.output.missingEvidence, toolsCalled: sub.toolsCalled } : { error: `Unknown specialist ${inp.agentKey}` };
           if (sub) { tokens.input += sub.tokens.input; tokens.output += sub.tokens.output; delegatedTools.push(...sub.toolsCalled, ...sub.delegatedTools); }
           ev({ type: "delegate", name: inp.agentKey, ms: Date.now() - tt, input: inp.task, output: truncate(r, 800) });
+          if (dSpan) tracer!.end(dSpan, { output: r, level: sub ? "DEFAULT" : "ERROR" });
           return { type: "tool_result", tool_use_id: u.id, content: JSON.stringify(r), is_error: !sub };
         }
         const { ok, result } = await runTool(u.name, u.input, ctx);
@@ -160,7 +177,15 @@ export async function runAgent(opts: RunOptions): Promise<RunResult> {
       await db.agentExecution.update({ where: { id: exec.id }, data: { status, finishedAt: new Date(), latencyMs, tokensIn: tokens.input, tokensOut: tokens.output, costUsd: cost, trace: trace as any, error } });
       if (output.findings.length && agentRow) await db.agentFinding.createMany({ data: output.findings.map((f) => ({ executionId: exec.id, agentId: agentRow.id, title: f.title.slice(0, 300), label: f.label, severity: f.severity, detail: f.detail + (f.challenger ? ` [Challenger: ${f.challenger}]` : ""), citations: f.citations as any, recommendation: f.recommendation })) });
     }
-    return { executionId: exec?.id ?? null, output, trace, latencyMs, toolsCalled, retrievedChunks: [...ctx.retrieved].map(([chunkId, v]) => ({ chunkId, sectionRef: v.sectionRef })), status, tokens, costUsd: cost, challenger, delegatedTools };
+    if (agentSpan) tracer!.end(agentSpan, { output, level: status === "FAILED" ? "ERROR" : "DEFAULT", statusMessage: error ?? undefined });
+    if (ownsTracer && tracer) {
+      await tracer.send({
+        name: opts.traceName ?? `agent:${opts.agentKey}`, userId: user.id, sessionId: opts.conversationId, input: opts.question, output,
+        tags: [provider.name, `variant-${variant}`, status.toLowerCase(), ...(opts.traceTags ?? [])],
+        metadata: { executionId: exec?.id ?? null, status, latencyMs, tokens, costUsd: cost, toolsCalled, delegatedTools, retrievedSections: [...new Set([...ctx.retrieved.values()].map((v) => v.sectionRef).filter(Boolean))], challenger, model: provider.model },
+      });
+    }
+    return { executionId: exec?.id ?? null, output, trace, latencyMs, toolsCalled, retrievedChunks: [...ctx.retrieved].map(([chunkId, v]) => ({ chunkId, sectionRef: v.sectionRef })), status, tokens, costUsd: cost, challenger, delegatedTools, traceId: tracer?.traceId ?? null };
   }
 }
 
