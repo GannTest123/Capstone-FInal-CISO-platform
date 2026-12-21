@@ -37,6 +37,8 @@ const SYNONYMS: [RegExp, string][] = [
   [/\boutsourc\w*|\bvendor|\bservice provider/i, "outsourcing service provider contract"],
   [/\bmfa\b|multi-factor|two-factor/i, "multi-factor authentication"],
   [/\bincident/i, "incident reporting notification"],
+  // v3 (retrieval, run v6): penalty questions were pulled to the notification duty (Sec. 20) by the breach synonym (R22 regression).
+  [/\b(penalt\w*|punish\w*|imprison\w*|fines?|conceal\w*)\b/i, "penalties imprisonment fine punishable concealment"],
 ];
 /** The information need without redaction placeholders or narrative (used by the answerability gate). */
 export function coreQuestion(q: string): string {
@@ -51,7 +53,9 @@ export function focusQuery(q: string): string {
   const sentences = s.split(/(?<=[.!?])\s+/);
   const asks = sentences.filter((x) => /\?$|^(what|which|how|when|who|does|do|is|are|should|must|can)\b/i.test(x.trim()));
   if (asks.length && asks.length < sentences.length) s = asks.join(" ") + " " + sentences.filter((x) => !asks.includes(x)).join(" ").split(" ").filter((w) => /breach|incident|outsourc|vendor|hack|fraud|privacy|personal/i.test(w)).join(" ");
-  const extra = SYNONYMS.filter(([re]) => re.test(q)).map(([, v]) => v);
+  const penalty = SYNONYMS[SYNONYMS.length - 1][0].test(q);
+  // A penalty question about a breach needs the penalty provisions, not the notification duty.
+  const extra = SYNONYMS.filter(([re], i) => re.test(q) && !(penalty && i === 0)).map(([, v]) => v);
   return [s, ...extra].join(" ").trim();
 }
 

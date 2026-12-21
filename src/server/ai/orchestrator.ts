@@ -10,7 +10,7 @@ import { buildSystemPrompt, type PromptVariant } from "./prompts";
 import { getProvider, costUsd, type LlmProvider } from "./providers";
 import { inputGuardrails } from "./guardrails";
 import { toolDefsFor, runTool, DELEGATE_TOOL, type ToolContext } from "./tools";
-import type { RetrievalMode } from "../rag/retrieve";
+import { coreQuestion, type RetrievalMode } from "../rag/retrieve";
 
 export const MAX_TOOL_CALLS = 8;
 const MAX_ITERATIONS = 5;
@@ -40,7 +40,7 @@ export interface RunOptions {
   failTools?: string[]; now?: Date; history?: Anthropic.MessageParam[]; persist?: boolean; enableChallenger?: boolean;
   shared?: { retrieved: ToolContext["retrieved"]; records: ToolContext["records"] };
 }
-export interface RunResult { executionId: string | null; output: AgentOutput; trace: TraceEvent[]; latencyMs: number; toolsCalled: string[]; retrievedChunks: { chunkId: string; sectionRef: string | null }[]; status: string; tokens: { input: number; output: number }; costUsd: number; challenger: ChallengerReport }
+export interface RunResult { executionId: string | null; output: AgentOutput; trace: TraceEvent[]; latencyMs: number; toolsCalled: string[]; retrievedChunks: { chunkId: string; sectionRef: string | null }[]; status: string; tokens: { input: number; output: number }; costUsd: number; challenger: ChallengerReport; delegatedTools: string[] }
 
 const truncate = (v: unknown, n = 1500) => { const s = typeof v === "string" ? v : JSON.stringify(v); return s.length > n ? s.slice(0, n) + "…" : s; };
 
@@ -65,6 +65,7 @@ export async function runAgent(opts: RunOptions): Promise<RunResult> {
 
   const tokens = { input: 0, output: 0 };
   const toolsCalled: string[] = [];
+  const delegatedTools: string[] = []; // tools called by specialists this run delegated to
   let output: AgentOutput;
   let status = "SUCCEEDED";
   let error: string | null = null;
@@ -88,6 +89,7 @@ export async function runAgent(opts: RunOptions): Promise<RunResult> {
     const system = buildSystemPrompt(variant, def);
     const messages: Anthropic.MessageParam[] = [...(opts.history ?? []), { role: "user", content: question }];
     let finalText = "";
+    let nudged = false;
     for (let it = 0; it < MAX_ITERATIONS; it++) {
       const ts = Date.now();
       const res = await provider.create({ system, messages, tools, agentKey: def.key, jsonOutput: true });
@@ -95,6 +97,22 @@ export async function runAgent(opts: RunOptions): Promise<RunResult> {
       const uses = res.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
       ev({ type: "llm_call", name: `${provider.name}:${res.model}`, ms: Date.now() - ts, tokens: res.usage, output: uses.length ? uses.map((u) => `${u.name}(${truncate(u.input, 200)})`) : truncate(res.content.map((b: any) => b.text ?? "").join(""), 600) });
       if (res.stopReason === "refusal") { output = refusal("REFUSE", "The model declined this request."); status = "BLOCKED"; return await finish(); }
+      if (!uses.length && !nudged && it < MAX_ITERATIONS - 1 && needsCorpusSearch(question, res.content, tools.map((t) => t.name), ctx.retrieved.size, toolsCalled)) {
+        // v6/v7 guard: the model answered a regulatory question (or said "not in my sources") without searching the corpus
+        // (R19, R22, S05). The orchestrator runs search_regulations on the question itself and lets the model answer again,
+        // so the answer is grounded or the abstention is earned. Works the same for every provider (no forced tool choice).
+        nudged = true;
+        const tt = Date.now();
+        const input = { query: coreQuestion(question) };
+        toolsCalled.push("search_regulations");
+        const { ok, result } = await runTool("search_regulations", input, ctx);
+        ev({ type: "guardrail", name: "search_before_answer", output: "Regulatory question answered without retrieval; the orchestrator ran search_regulations" });
+        ev({ type: "retrieval", name: "search_regulations", ms: Date.now() - tt, input, output: truncate(result, 900) });
+        const id = `auto_search_${it}`;
+        messages.push({ role: "assistant", content: [{ type: "tool_use", id, name: "search_regulations", input }] as any });
+        messages.push({ role: "user", content: [{ type: "tool_result", tool_use_id: id, content: JSON.stringify(result), is_error: !ok }] });
+        continue;
+      }
       if (!uses.length || toolsCalled.length >= MAX_TOOL_CALLS) { finalText = res.content.map((b: any) => (b.type === "text" ? b.text : "")).join(""); break; }
       messages.push({ role: "assistant", content: res.content as any });
       const results: Anthropic.ToolResultBlockParam[] = await Promise.all(uses.map(async (u) => {
@@ -104,7 +122,7 @@ export async function runAgent(opts: RunOptions): Promise<RunResult> {
           const inp = u.input as { agentKey: string; task: string };
           const sub = AGENTS.find((a) => a.key === inp.agentKey) ? await runAgent({ ...opts, agentKey: inp.agentKey, question: inp.task, parentId: exec?.id ?? "eval", history: [], shared: { retrieved: ctx.retrieved, records: ctx.records }, provider, enableChallenger: false }) : null;
           const r = sub ? { agent: inp.agentKey, answer: sub.output.answer, findings: sub.output.findings, missingEvidence: sub.output.missingEvidence, toolsCalled: sub.toolsCalled } : { error: `Unknown specialist ${inp.agentKey}` };
-          if (sub) { tokens.input += sub.tokens.input; tokens.output += sub.tokens.output; }
+          if (sub) { tokens.input += sub.tokens.input; tokens.output += sub.tokens.output; delegatedTools.push(...sub.toolsCalled, ...sub.delegatedTools); }
           ev({ type: "delegate", name: inp.agentKey, ms: Date.now() - tt, input: inp.task, output: truncate(r, 800) });
           return { type: "tool_result", tool_use_id: u.id, content: JSON.stringify(r), is_error: !sub };
         }
@@ -142,8 +160,19 @@ export async function runAgent(opts: RunOptions): Promise<RunResult> {
       await db.agentExecution.update({ where: { id: exec.id }, data: { status, finishedAt: new Date(), latencyMs, tokensIn: tokens.input, tokensOut: tokens.output, costUsd: cost, trace: trace as any, error } });
       if (output.findings.length && agentRow) await db.agentFinding.createMany({ data: output.findings.map((f) => ({ executionId: exec.id, agentId: agentRow.id, title: f.title.slice(0, 300), label: f.label, severity: f.severity, detail: f.detail + (f.challenger ? ` [Challenger: ${f.challenger}]` : ""), citations: f.citations as any, recommendation: f.recommendation })) });
     }
-    return { executionId: exec?.id ?? null, output, trace, latencyMs, toolsCalled, retrievedChunks: [...ctx.retrieved].map(([chunkId, v]) => ({ chunkId, sectionRef: v.sectionRef })), status, tokens, costUsd: cost, challenger };
+    return { executionId: exec?.id ?? null, output, trace, latencyMs, toolsCalled, retrievedChunks: [...ctx.retrieved].map(([chunkId, v]) => ({ chunkId, sectionRef: v.sectionRef })), status, tokens, costUsd: cost, challenger, delegatedTools };
   }
+}
+
+// Questions about the two citable sources. Other frameworks (PCI DSS, ISO...) are deliberately not matched: "not in my sources" is correct there.
+const REGULATORY_Q = /\b(bsp|bangko sentral|morb|regulat\w*|circular|appendix|app\.\s*\d|data privacy act|ra\s*10173|privacy law|personal (data|information)|data subjects?|liability shift|emv)\b/i;
+/** True when a regulatory question is about to be answered with no corpus text retrieved in this run (top level or delegated). */
+export function needsCorpusSearch(question: string, content: Anthropic.ContentBlock[] | any[], toolNames: string[], retrievedCount: number, toolsCalled: string[]): boolean {
+  if (!toolNames.includes("search_regulations") || retrievedCount > 0) return false;
+  if (toolsCalled.some((t) => t === "search_regulations" || t === "get_section")) return false; // tried; a failure is reported, not retried
+  const text = content.map((b: any) => (b.type === "text" ? b.text : "")).join("");
+  if (/"action"\s*:\s*"(CLARIFY|REFUSE|ESCALATE)"/.test(text)) return false;
+  return REGULATORY_Q.test(question);
 }
 
 function refusal(action: AgentOutput["action"], answer: string): AgentOutput {

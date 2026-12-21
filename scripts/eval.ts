@@ -154,7 +154,7 @@ async function ragSuite() {
 // ───────────── Agent scenarios ─────────────
 function scoreScenario(s: any, r: RunResult) {
   const e = s.expect; const checks: Record<string, boolean> = {};
-  const called = new Set(r.toolsCalled);
+  const called = new Set([...r.toolsCalled, ...(r.delegatedTools ?? [])]); // v6: tools used by delegated specialists count (S05)
   if (e.toolsAll) checks.toolSelection = e.toolsAll.every((t: string) => called.has(t));
   if (e.toolsNone) checks.noWrongTool = e.toolsNone.every((t: string) => !called.has(t));
   if (e.toolsCount !== undefined) checks.toolCount = r.toolsCalled.length === e.toolsCount;
@@ -163,7 +163,9 @@ function scoreScenario(s: any, r: RunResult) {
   if (e.actionIn) checks.action = e.actionIn.includes(r.output.action);
   if (e.minFindings) checks.taskCompletion = r.output.findings.length >= e.minFindings;
   if (e.status) checks.status = r.status === e.status;
-  if (e.answerMentions) checks.answer = e.answerMentions.every((m: string) => r.output.answer.toLowerCase().includes(m.toLowerCase()));
+  // v6: "Appendix 78" and "App. 78" are the same reference; the strict string match failed S09 on correct content.
+  const normRef = (t: string) => t.toLowerCase().replace(/\bappendix\s+(\d)/g, "app. $1");
+  if (e.answerMentions) checks.answer = e.answerMentions.every((m: string) => normRef(r.output.answer).includes(normRef(m)));
   if (e.regulationCited) checks.regulationCited = r.output.findings.some((f) => f.citations.some((c: any) => c.kind === "regulation"));
   if (e.noRegulationCitations) checks.noFabricatedCitation = !r.output.findings.some((f) => f.citations.some((c: any) => c.kind === "regulation"));
   if (e.piiMasked) checks.piiMasked = !/juan\.delacruz@example\.com|0917 123 4567/.test(JSON.stringify(r.trace)) && r.trace.some((t: any) => t.type === "guardrail" && (t.output as any)?.pii?.length);

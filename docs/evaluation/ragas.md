@@ -2,6 +2,23 @@
 
 The course's project specification asks for a standard evaluation framework. This page scores the RAG answers with **RAGAS 0.4.4** and puts the result next to the project's own LLM-judge scores for the **same answers**, so the two methods can be compared directly.
 
+## Final result: before and after the v6–v7 fixes
+
+RAGAS was run twice: on `real-v5-B` (before) and on `real-v7-B` (final, after the fixes in [README.md](README.md) section 0, including [debugged failure 2](failure-case-2.md)). Same 25 answerable questions, same RAGAS judge and embeddings.
+
+| Metric | RAGAS v5-B (before) | RAGAS v7-B (final) | Project judge v5-B | Project judge v7-B |
+|---|---|---|---|---|
+| Faithfulness | 78.0% | **88.3%** | 69.4% | **90.0%** |
+| Answer relevancy | 67.6% | **81.7%** | 80.4% | **95.2%** |
+| Context precision | 58.2% | **68.3%** | 46.3% | **60.6%** |
+| Context recall | 79.3% | **96.0%** | 71.9% | **92.7%** |
+
+Both scoring methods move in the same direction by 10–21 points, more than the run-to-run spread measured below, so the improvement is not just noise. R19 and R22, which scored 0 on every metric before, now score 100% faithfulness and recall. Per-question scores: [`eval/results/ragas-real-v7-B.md`](../../eval/results/ragas-real-v7-B.md).
+
+The two judges still disagree on single answers: in v7-B, R06 gets faithfulness 100% from RAGAS and 0% from the project judge, and R07 gets 0% from RAGAS and 50% from the project judge. R06, R07, R14 and R24 are the best candidates for the manual judge review.
+
+The rest of this page describes the first RAGAS run (v5-B) and what it showed.
+
 ## Setup
 
 | Item | Value |

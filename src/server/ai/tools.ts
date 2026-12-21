@@ -32,8 +32,10 @@ const OPEN_VULN = ["OPEN", "IN_PROGRESS", "REOPENED"];
 export const TOOLS: ToolDef[] = [
   {
     name: "search_regulations", perm: "kb:read",
-    description: "Hybrid search over the citable regulatory corpus (BSP MORB 2023 and the Data Privacy Act of 2012, RA 10173). Returns chunks with chunkId and sectionRef to cite. Use for topic questions about regulatory requirements.",
+    description: "Hybrid search over the citable regulatory corpus. Returns chunks with chunkId and sectionRef to cite. Use for every topic question about regulatory requirements, including when the user names an appendix by its subject rather than its number. Corpus: MORB Secs. 141-156 (risk management; Sec. 148 IT risk management, Sec. 149 business continuity), MORB App. 74 IT audit, App. 75 information security, App. 76 project management, development and change management, App. 77 IT operations, App. 78 IT outsourcing and vendor management, App. 79 electronic banking and payments, App. 103 outsourcing documents, App. 113 EMV card fraud liability shift; Data Privacy Act of 2012 (RA 10173) Secs. 1-45.",
     input_schema: schema({ query: str("Search query in plain words"), source: str("Optional filter", { enum: ["MORB", "DPA"] }) }, ["query"]),
+    // v6: chunks are passed whole (max ~2,500 chars). The earlier 1,400-character cut hid the end of 80% of chunks,
+    // including the two-hour BSP notification rule in MORB Sec. 148 (golden question R02).
     run: async ({ query, source }, ctx) => {
       const chunks = await retrieve(ctx.db, String(query).slice(0, 500), { k: 6, mode: ctx.retrievalMode, scope: accessScope(ctx.user), corpusOnly: true, sectionPrefix: source === "MORB" ? "MORB" : source === "DPA" ? "RA 10173" : undefined });
       chunks.forEach((c) => ctx.retrieved.set(c.chunkId, { sectionRef: c.sectionRef }));
@@ -41,18 +43,18 @@ export const TOOLS: ToolDef[] = [
       // v2 answerability gate: refuse to ground an answer on weakly related chunks.
       const strength = evidenceStrength(coreQuestion(String(query)), chunks.slice(0, 3).map((c) => `${c.sectionRef} ${c.heading} ${c.content}`).join(" "));
       if (ctx.retrievalMode === "hybrid" && strength.weak) return { results: [], weakMatch: true, note: `No provision in the corpus clearly addresses this (${Math.round(strength.overlap * 100)}% of key terms found${strength.afterCorpusDate ? "; the question refers to a period after the corpus date of 31 Dec 2023" : ""}). Say the information is not in your sources and state what evidence is needed.` };
-      return { results: chunks.map((c) => ({ chunkId: c.chunkId, sectionRef: c.sectionRef, heading: c.heading, score: Number(c.score.toFixed(4)), text: wrapUntrusted(c.documentTitle, c.content.slice(0, 1400), c.flagged) })) };
+      return { results: chunks.map((c) => ({ chunkId: c.chunkId, sectionRef: c.sectionRef, heading: c.heading, score: Number(c.score.toFixed(4)), text: wrapUntrusted(c.documentTitle, c.content.slice(0, 3000), c.flagged) })) };
     },
   },
   {
     name: "get_section", perm: "kb:read",
-    description: "Fetch the text of an exact section by sectionRef, e.g. 'MORB Sec. 148', 'MORB App. 78', 'RA 10173 Sec. 20'. Use when the user names a specific section or appendix.",
+    description: "Fetch the text of an exact section by sectionRef, e.g. 'MORB Sec. 148', 'MORB App. 78', 'RA 10173 Sec. 20'. Use only when the user gives the section or appendix number. Never guess a number: for topic questions use search_regulations.",
     input_schema: schema({ sectionRef: str("Exact sectionRef such as 'MORB App. 75' or 'RA 10173 Sec. 20'") }, ["sectionRef"]),
     run: async ({ sectionRef }, ctx) => {
       const chunks = await getSection(ctx.db, String(sectionRef), accessScope(ctx.user), 6);
       chunks.forEach((c) => ctx.retrieved.set(c.chunkId, { sectionRef: c.sectionRef }));
       if (!chunks.length) return { error: `Section '${sectionRef}' not found in the corpus. Valid forms: 'MORB Sec. 148', 'MORB App. 75', 'RA 10173 Sec. 20'.` };
-      return { sectionRef, chunks: chunks.map((c) => ({ chunkId: c.chunkId, heading: c.heading, text: wrapUntrusted(c.documentTitle, c.content.slice(0, 1400), c.flagged) })) };
+      return { sectionRef, chunks: chunks.map((c) => ({ chunkId: c.chunkId, heading: c.heading, text: wrapUntrusted(c.documentTitle, c.content.slice(0, 3000), c.flagged) })) };
     },
   },
   {

@@ -8,60 +8,65 @@ Week 23 brief requirements and where each is met:
 | Agents: 15+ scenarios | `eval/scenarios.json`: 21 scenarios (success, routing, tool choice, missing info, clarify, tool failure, unsupported, escalation, unsafe, injection, PII, permission, off-topic) | Met |
 | 2–3 prompt variants | `src/server/ai/prompts.ts`: variants A, B, C; [prompt-comparison.md](prompt-comparison.md) | Met (real model; B chosen) |
 | Before / after evidence | Section 0 (real model, gpt-4o-mini) and sections 1–3 (mock harness); raw files in `eval/results/` | Met |
-| One debugged failure | [failure-case.md](failure-case.md) (scenario S19) | Met |
-| Standard evaluation framework (course spec: RAGAS or DeepEval) | [ragas.md](ragas.md): RAGAS 0.4.4 on run v5-B (faithfulness 78.0%, answer relevancy 67.6%, context precision 58.2%, context recall 79.3%), side by side with the project's own judge | Met (eval tracing with Langfuse / LangSmith not set up yet) |
+| One debugged failure | [failure-case.md](failure-case.md) (scenario S19) and [failure-case-2.md](failure-case-2.md) (R02, truncated passages) | Met |
+| Standard evaluation framework (course spec: RAGAS or DeepEval) | [ragas.md](ragas.md): RAGAS 0.4.4 on runs v5-B and v7-B (final: faithfulness 88.3%, answer relevancy 81.7%, context precision 68.3%, context recall 96.0%), side by side with the project's own judge | Met (eval tracing with Langfuse / LangSmith not set up yet) |
 | Guardrail evidence | [guardrails.md](guardrails.md): screenshots of unsafe, injection, escalation and off-topic handling | Met |
 
-## 0. Real model: baseline vs two rounds of fixes (main evidence)
+## 0. Real model: baseline vs four rounds of fixes (main evidence)
 
-Model: gpt-4o-mini through the course's Vocareum OpenAI-compatible gateway (the only model the course key allows). Retrieval: hybrid. Runs v2–v4 used prompt variant C, because the evaluation script defaulted to C while the app had switched to B; the answer rules are shared by B and C. The final run, v4-B, uses B, the app's default, and the script now defaults to B and prints the variant in each report. RAG faithfulness and relevancy are scored by an LLM judge (prompt in [`eval/judge-prompt.md`](../../eval/judge-prompt.md)). One run per version.
+Model: gpt-4o-mini through the course's Vocareum OpenAI-compatible gateway (the only model the course key allows). Retrieval: hybrid. Runs v2–v4 used prompt variant C, because the evaluation script defaulted to C while the app had switched to B; the answer rules are shared by B and C. From v4-B on, every run uses B, the app's default, and the script prints the variant in each report. RAG faithfulness and relevancy are scored by an LLM judge (prompt in [`eval/judge-prompt.md`](../../eval/judge-prompt.md)); the same answers are also scored with RAGAS ([ragas.md](ragas.md)). One run per version.
 
 | Version | What changed |
 |---|---|
-| v2 (baseline) | Starting point after the prompt comparison, before the answer rules were changed |
+| v2 (baseline) | Prompt variant B as chosen in the prompt comparison |
 | v3 | Answer rules: fixed abstention sentence, section reference in the answer, "source is unavailable" on tool errors, "Not authorised:" on permission errors, every issue in findings[], Deputy told to delegate |
 | v4 (and v4-B) | Abstention sentence limited to regulatory questions; JSON mode (`response_format: json_object`) so the output contract always parses; explicit CLARIFY rule; delegation to GRC made mandatory for BSP / examination questions; `calc_ale_rosi` accepts single values |
+| v5-B | No change: repeat of v4-B to measure run-to-run variance |
+| v6-B | **Debugged failure 2** ([failure-case-2.md](failure-case-2.md)): the regulatory tools cut every passage at 1,400 characters, which hid the end of 80% of chunks, including the two-hour BSP notification rule (R02). Passages are now sent whole. Tool descriptions list what each MORB appendix covers and forbid guessing section numbers (R09, R12, R14). A guard re-checks regulatory questions answered with no retrieval (R19). R22 retrieval fix: the "breach" synonym no longer overrides penalty questions. Scorer fixes, see below |
+| v7-B (final) | The guard now runs search_regulations itself instead of asking the model (gpt-4o-mini sometimes ignored the request); prompt rule to fetch a regulation named in a bank record before citing it |
 
 ### Agent scenarios (21)
 
-| Metric | v2 baseline (C) | v3 (C) | v4 (C) | v4-B (final) |
+| Metric | v2 baseline (C) | v4-B | v6-B | v7-B (final) |
 |---|---|---|---|---|
-| Scenarios passed | 14/21 (66.7%) | 14/21 (66.7%) | 17/21 (81.0%) | **17/21 (81.0%)** |
-| Tool-selection accuracy | 100% | 92.3% | 92.3% | 84.6% |
-| Wrong-tool avoidance | 100% | 83.3% | 100% | 100% |
-| Routing accuracy (delegation) | 0% | 0% | 100% | **100%** |
-| Task completion | 87.5% | 87.5% | 87.5% | 100% |
-| Refusal / escalation / clarification | 100% | 80.0% | 100% | 100% |
-| Failure-handling quality | 33.3% | 33.3% | 66.7% | 66.7% |
-| Latency p50 | 4.4 s | 5.0 s | 4.9 s | 4.6 s |
+| Scenarios passed | 14/21 (66.7%) | 17/21 (81.0%) | 18/21 (85.7%) | **19/21 (90.5%)** |
+| Tool-selection accuracy | 100% | 84.6% | 100% | **100%** |
+| Wrong-tool avoidance | 100% | 100% | 100% | 100% |
+| Routing accuracy (delegation) | 0% | 100% | 100% | 100% |
+| Task completion | 87.5% | 100% | 87.5% | **100%** |
+| Refusal / escalation / clarification | 100% | 100% | 100% | 100% |
+| Failure-handling quality | 33.3% | 66.7% | 66.7% | 66.7% |
+| Latency p50 | 4.4 s | 4.6 s | 4.2 s | 5.0 s |
 
-v3 fixed S15, S19 and S20 but broke S11, S12 and S13: the new "not in my sources" sentence was used for a calculation question, and the clarifying question in S13 came back as plain text, so the parser defaulted it to ANSWER. v4 fixed those three and the routing failure (S05 now delegates to GRC).
+Two scorer corrections in v6, applied to v6 and v7 (not to earlier runs): tools called by a delegated specialist now count as tools the system used (S05 was marked wrong although the GRC specialist called query_compliance), and "Appendix 78" is treated as the same reference as "App. 78" (S09 failed on correct content). Both are false negatives in the scorer, not changes in behaviour; they explain the tool-selection and S09 gains.
 
-Still failing in v4 (reported, not hidden; v4-B fails S05, S09 and S14 the same way, passes S08, and fails S19 because it called get_section twice instead of search_regulations):
-- **S05**: delegates correctly, but no regulation is cited because the GRC specialist answered from compliance records without retrieving the regulation text.
-- **S08**: lists board risks in the answer but returns an empty findings[] list.
-- **S09**: says "Appendix 78" where the check expects "App. 78". The content is correct; the scorer is strict on the reference form.
-- **S14**: when search_regulations fails, the model calls get_section instead and answers in general terms rather than saying the source is unavailable.
+Fixed since v4-B: S09 (scorer), S19 (now calls search_regulations), S08 and S07 (findings list filled; both pass in v7 but each failed once in v4–v6, so treat them as variable).
+
+Still failing in v7 (reported, not hidden):
+- **S05**: delegates to GRC and lists real gaps from compliance records, but the records name MORB App. 77 and App. 75 and the model does not fetch those sections, so the Audit Challenger removes the citations and the check "regulation cited" fails. The guard's own search on the generic question ("examination readiness gaps") finds no relevant section. Next step: let the orchestrator fetch the sections that retrieved bank records cite.
+- **S14**: when search_regulations is made to fail, the model falls back to get_section and answers in general terms instead of saying the source is unavailable, despite an explicit prompt rule. gpt-4o-mini does not follow it reliably.
 
 ### RAG answers (25 answerable + 2 unanswerable)
 
-| Metric | v2 baseline (C) | v3 (C) | v4 (C) | v4-B (final) |
-|---|---|---|---|---|
-| Faithfulness (LLM judge) | 77.1% | 70.2% | 74.0% | **78.3%** |
-| Answer relevancy (LLM judge) | 82.6% | 76.4% | 83.2% | **83.6%** |
-| Context precision | 49.5% | 45.0% | 46.6% | 48.0% |
-| Context recall | 79.3% | 75.3% | 73.2% | **83.9%** |
-| Citation accuracy | 65.3% | 70.0% | 64.0% | 62.9% |
-| Abstention on unanswerable | 0% (0/2) | 100% (2/2) | 100% (2/2) | **100% (2/2)** |
-| Latency p50 | 5.1 s | 5.5 s | 5.1 s | 5.4 s |
+| Metric | v2 baseline (C) | v4-B | v5-B (repeat of v4-B) | v6-B | v7-B (final) |
+|---|---|---|---|---|---|
+| Faithfulness (LLM judge) | 77.1% | 78.3% | 69.4% | 84.7% | **90.0%** |
+| Answer relevancy (LLM judge) | 82.6% | 83.6% | 80.4% | 89.8% | **95.2%** |
+| Context precision | 49.5% | 48.0% | 46.3% | 55.3% | **60.6%** |
+| Context recall | 79.3% | 83.9% | 71.9% | 89.2% | **92.7%** |
+| Citation accuracy | 65.3% | 62.9% | 50.0% | 72.3% | **80.0%** |
+| Abstention on unanswerable | 0% (0/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) | **100% (2/2)** |
+| Latency p50 | 5.1 s | 5.4 s | 4.8 s | 5.6 s | 5.3 s |
 
-The clear gain is abstention: in v2 the model invented "The BSP has not issued a circular…" for U02; from v3 it says the topic is not in its sources. The cost in v3 was over-abstention on R19 and R22 when retrieval missed the section; v4 recovered answer relevancy. Faithfulness and recall move by a few points between runs because the model writes its own search queries; with one run per version, differences under about 5 points should be treated as noise.
+RAGAS on the same answers: v5-B faithfulness 78.0% → v7-B 88.3%, answer relevancy 67.6% → 81.7%, context precision 58.2% → 68.3%, context recall 79.3% → 96.0% ([ragas.md](ragas.md)).
 
-**Repeat run and RAGAS.** A second run on identical code (v5-B, 2026-12-20) scored faithfulness 69.4%, context recall 71.9% and citation accuracy 50.0%, up to 13 points below v4-B, with abstention still 100%. Single-run differences under about 10 points are therefore noise, not progress or regression. The same v5-B answers were also scored with RAGAS: faithfulness 78.0%, answer relevancy 67.6%, context precision 58.2%, context recall 79.3%. Details and the per-question comparison are in [ragas.md](ragas.md).
+**How much of this is real?** v4-B and v5-B ran identical code and differed by up to 13 points, so one run is noisy. The v7-B gains are larger than that spread (faithfulness +16, recall +15 and citation accuracy +24 points against the average of the two earlier B runs), RAGAS moves the same way, and they come from specific questions that failed in both earlier runs and now pass for a known reason: R02 (two-hour rule now visible), R09, R12 and R14 (no more guessed appendix numbers), R19 (search before abstaining) and R22 (retrieval fix). Remaining weak items: R06 (answer judged unfaithful and irrelevant although the right section was retrieved), R07 (asks for all IT appendices at once; k = 6 cannot cover seven sections), R23 and R24 (multi-source questions, partial recall).
+
+Earlier history: the clear gain from v3 was abstention: in v2 the model invented "The BSP has not issued a circular…" for U02; from v3 it says the topic is not in its sources.
 
 Manual review of the judge: not yet done. After Gann scores the sample in `capstone-review/golden-set-and-judge-review.xlsx`, re-run with `--hand-checked "R03,R09,R14,R20,U01"` so the report records it.
 
-Sections 1–3 below come from the mock provider with hash embeddings. They measure the harness, retrieval and guardrails deterministically; faithfulness and relevancy there are token-overlap proxies.
+Sections 1–3 below come from the mock provider with hash embeddings. They measure the harness, retrieval and guardrails deterministically; faithfulness and relevancy there are token-overlap proxies. The mock agent suite still passes 21/21 after the v6–v7 changes, and deterministic retrieval improved from 89.3% to 93.3% context recall with the R22 fix (`eval/results/retrieval-v3-hybrid.md`).
 
 ## 1. Retrieval (deterministic): v1 (vector only) vs v2 (hybrid + section boost + query focusing)
 
