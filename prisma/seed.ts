@@ -62,7 +62,7 @@ async function main() {
 
   const pw = await bcrypt.hash(process.env.DEMO_PASSWORD || "Demo!2026", 10);
   const USERS: [string, string, string, string][] = [
-    ["ciso@demo.bank", "Maria Santos (CISO)", "CISO", "CISO"],
+    ["ciso@demo.bank", "Gann Demo", "CISO", "CISO"],
     ["deputy@demo.bank", "Jose Reyes (Deputy CISO)", "DEPUTY_CISO", "CISO"],
     ["director@demo.bank", "Ana Cruz (Security Director)", "SECURITY_DIRECTOR", "SECENG"],
     ["socmgr@demo.bank", "Paolo Garcia (SOC Manager)", "SOC_MANAGER", "SOC"],

@@ -18,7 +18,7 @@ export default async function Maturity() {
   const csfOf = (d: string) => Object.entries(CSF_MAP).find(([, ds]) => ds.includes(d))?.[0] ?? "—";
   return (
     <div className="space-y-3">
-      <PageHeader title="Security Maturity" description="Internal maturity scale by domain and department, with evidence and improvement plans" />
+      <PageHeader title="Security Posture" description="Internal maturity scale by domain and department, with evidence and improvement plans" />
       <Notice>Scale: {SCALE.join(" · ")} · Unknown when evidence is insufficient. This is an internal scale; domains are mapped to NIST CSF 2.0 functions for orientation only and are not official NIST scores.</Notice>
       <StatGrid>
         <Stat label="Average current (known)" value={known.length ? (known.reduce((s, r) => s + r.current!, 0) / known.length).toFixed(2) : "—"} />

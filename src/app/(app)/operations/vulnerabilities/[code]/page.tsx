@@ -43,13 +43,13 @@ export default async function Vuln({ params }: PageProps<"/operations/vulnerabil
               <div><label className={label} htmlFor="rootCause">Root cause</label>
                 <select id="rootCause" name="rootCause" defaultValue={v.rootCause ?? ""} className={input}><option value="">—</option>{["CHANGE_FREEZE", "VENDOR_PATCH_UNAVAILABLE", "OWNER_UNCLEAR", "TICKET_ROUTING_DELAY", "TESTING_BACKLOG", "LEGACY_SYSTEM"].map((r) => <option key={r}>{r}</option>)}</select></div>
             </div>
-            <p className="text-[11px] text-muted">RISK_EXCEPTION needs an approved risk acceptance (Governance → Risk Acceptance). Verification must be done by someone other than the remediator.</p>
+            <p className="text-[12px] text-muted">RISK_EXCEPTION needs an approved risk acceptance (Governance → Risk Acceptance). Verification must be done by someone other than the remediator.</p>
           </ActionForm>
         </Card>
       )}
       <Card title="History">
-        {logs.length === 0 ? <p className="text-[12px] text-muted">No changes recorded since seeding.</p> : (
-          <ul className="text-[12px]">{logs.map((l) => <li key={l.id} className="border-t py-1 first:border-0">{fmtDateTime(l.createdAt)} · {l.actor?.name ?? "system"} · {l.action} · <span className="font-mono text-[11px]">{JSON.stringify(l.detail)}</span></li>)}</ul>
+        {logs.length === 0 ? <p className="text-[13px] text-muted">No changes recorded since seeding.</p> : (
+          <ul className="text-[13px]">{logs.map((l) => <li key={l.id} className="border-t py-1 first:border-0">{fmtDateTime(l.createdAt)} · {l.actor?.name ?? "system"} · {l.action} · <span className="font-mono text-[12px]">{JSON.stringify(l.detail)}</span></li>)}</ul>
         )}
       </Card>
     </div>

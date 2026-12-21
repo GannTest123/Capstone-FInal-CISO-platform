@@ -63,7 +63,7 @@ export default async function CoverageMatrix({ searchParams }: PageProps<"/manag
       const risks = cell.asset.businessServiceId ? await prisma.risk.findMany({ where: { businessServiceId: cell.asset.businessServiceId, status: { not: "CLOSED" } }, orderBy: { residualScore: "desc" }, take: 3 }) : [];
       const remediation = { RED: `Deploy or fix ${cell.capability.name.toLowerCase()} for this asset; check whether an existing product already supports it before buying.`, AMBER: "Extend deployment or configuration to full coverage and collect verification evidence.", BLUE: "Collect evidence (configuration export or test result) to confirm coverage.", GREEN: "Keep evidence current; re-verify before expiry.", GRAY: "Documented as not applicable; excluded from coverage calculations." }[cell.status];
       detail = (
-        <Card title={`${cell.asset.name} × ${cell.capability.name}`} actions={<Link href={qs({ cell: null })} className="text-[12px] text-accent">Close</Link>}>
+        <Card title={`${cell.asset.name} × ${cell.capability.name}`} actions={<Link href={qs({ cell: null })} className="text-[13px] text-accent">Close</Link>}>
           <KV cols={4} items={[
             ["Status", <Badge key="s" value={cell.status} title={LABEL[cell.status]} />], ["Applicable control", cell.capability.controls.map((c) => `${c.code} ${c.name}`).join("; ") || "No control mapped"],
             ["Existing security product", cell.product ? <Link key="p" className="text-accent" href={`/management/tools/${cell.product.code}`}>{cell.product.name}</Link> : "None recorded"],
@@ -79,7 +79,7 @@ export default async function CoverageMatrix({ searchParams }: PageProps<"/manag
 
   return (
     <div className="space-y-3">
-      <PageHeader title="Security Coverage Matrix" description="Rows: business services or assets. Columns: security capabilities. Click a cell for control, product, evidence, findings, risk and remediation." />
+      <PageHeader title="Security Control Coverage" description="Rows: business services or assets. Columns: security capabilities. Click a cell for control, product, evidence, findings, risk and remediation." />
       <StatGrid>
         <Stat label="Verified coverage" value={applicable ? `${((t("GREEN") / applicable) * 100).toFixed(1)}%` : "—"} sub="GREEN / applicable (N/A excluded)" tone="ok" />
         <Stat label="Partial" value={t("AMBER").toLocaleString()} tone="warn" href={qs({ type: type === "BUSINESS_SERVICE" ? "APPLICATION" : type, status: "AMBER", page: 0 })} />
@@ -89,37 +89,37 @@ export default async function CoverageMatrix({ searchParams }: PageProps<"/manag
         <Stat label="Applicable cells" value={applicable.toLocaleString()} />
       </StatGrid>
       <div className="flex flex-wrap items-center gap-1">
-        {TYPES.map(([k, l]) => <Link key={k} href={qs({ type: k, page: 0, cell: null })} className={cn("rounded border px-2 py-0.5 text-[12px]", type === k ? "border-accent bg-accent/10 font-medium" : "text-muted hover:text-fg")}>{l}</Link>)}
-        <span className="ml-2 text-[11px] text-muted">Status filter:</span>
-        {["RED", "AMBER", "BLUE"].map((s) => <Link key={s} href={qs({ status: statusFilter === s ? null : s, page: 0 })} className={cn("rounded border px-1.5 py-0.5 text-[11px]", statusFilter === s && "border-accent")}><Badge value={s} /></Link>)}
-        {capFilter && <span className="text-[11px] text-muted">capability: {capFilter} <Link className="text-accent" href={qs({ cap: null })}>×</Link></span>}
+        {TYPES.map(([k, l]) => <Link key={k} href={qs({ type: k, page: 0, cell: null })} className={cn("rounded border px-2 py-0.5 text-[13px]", type === k ? "border-accent bg-accent/10 font-medium" : "text-muted hover:text-fg")}>{l}</Link>)}
+        <span className="ml-2 text-[12px] text-muted">Status filter:</span>
+        {["RED", "AMBER", "BLUE"].map((s) => <Link key={s} href={qs({ status: statusFilter === s ? null : s, page: 0 })} className={cn("rounded border px-1.5 py-0.5 text-[12px]", statusFilter === s && "border-accent")}><Badge value={s} /></Link>)}
+        {capFilter && <span className="text-[12px] text-muted">capability: {capFilter} <Link className="text-accent" href={qs({ cap: null })}>×</Link></span>}
       </div>
       {type === "BUSINESS_SERVICE" && <Notice>Service rows roll up all assets in the service: the cell shows the worst status and the verified share of applicable assets. Open an asset type for per-asset cells.</Notice>}
       {detail}
       <Card title={`${TYPES.find(([k]) => k === type)?.[1] ?? "Asset"} · ${total.toLocaleString()} rows`} actions={type !== "BUSINESS_SERVICE" && total > PAGE ? (
-        <div className="flex items-center gap-2 text-[11px]">
+        <div className="flex items-center gap-2 text-[12px]">
           {page > 0 && <Link className="text-accent" href={qs({ page: page - 1 })}>Prev</Link>}
           <span className="tabular text-muted">{page * PAGE + 1}–{Math.min(total, (page + 1) * PAGE)}</span>
           {(page + 1) * PAGE < total && <Link className="text-accent" href={qs({ page: page + 1 })}>Next</Link>}
         </div>) : null}>
         <div className="overflow-x-auto">
-          <table className="border-separate border-spacing-[2px] text-[11px]">
+          <table className="border-separate border-spacing-[2px] text-[12px]">
             <thead><tr><th className="min-w-56 text-left font-medium text-muted">Row</th>{caps.map((c) => <th key={c.key} className={cn("w-16 align-bottom font-medium text-muted", capFilter === c.key && "text-accent")}><div className="mx-auto w-16 leading-tight">{c.name}</div></th>)}</tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.key}>
-                  <td className="pr-2"><div className="truncate font-medium" title={r.label}>{r.label}</div><div className="truncate text-[10px] text-muted">{r.sub}</div></td>
+                  <td className="pr-2"><div className="truncate font-medium" title={r.label}>{r.label}</div><div className="truncate text-[11px] text-muted">{r.sub}</div></td>
                   {caps.map((c) => {
                     const cell = r.cells[c.key];
                     const href = cell.assetCode ? qs({ cell: `${cell.assetCode}:${c.key}` }) : qs({ type: "APPLICATION", page: 0, cap: c.key });
-                    return <td key={c.key}><Link href={href} title={`${r.label} × ${c.name}: ${LABEL[cell.status]}${cell.pct ? ` (${cell.pct} verified)` : ""}`} className={cn("flex h-7 w-16 items-center justify-center rounded-sm font-medium text-[10px] hover:ring-2 hover:ring-accent", CELL[cell.status], cell.status === "GRAY" ? "text-muted" : "text-white")}>{cell.pct ?? cell.status[0]}</Link></td>;
+                    return <td key={c.key}><Link href={href} title={`${r.label} × ${c.name}: ${LABEL[cell.status]}${cell.pct ? ` (${cell.pct} verified)` : ""}`} className={cn("flex h-7 w-16 items-center justify-center rounded-sm font-medium text-[11px] hover:ring-2 hover:ring-accent", CELL[cell.status], cell.status === "GRAY" ? "text-muted" : "text-white")}>{cell.pct ?? cell.status[0]}</Link></td>;
                   })}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <div className="mt-2 flex flex-wrap gap-3 text-[11px] text-muted">{Object.entries(LABEL).map(([k, l]) => <span key={k} className="flex items-center gap-1"><span className={cn("inline-block h-3 w-3 rounded-sm", CELL[k])} />{k[0]} = {l}</span>)}</div>
+        <div className="mt-2 flex flex-wrap gap-3 text-[12px] text-muted">{Object.entries(LABEL).map(([k, l]) => <span key={k} className="flex items-center gap-1"><span className={cn("inline-block h-3 w-3 rounded-sm", CELL[k])} />{k[0]} = {l}</span>)}</div>
       </Card>
     </div>
   );

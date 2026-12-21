@@ -17,8 +17,8 @@ export default async function Tools() {
   const renewals = products.filter((p) => p.renewalDate.getTime() - now.getTime() < 120 * 86400000 && p.renewalDate > now);
   return (
     <div className="space-y-3">
-      <PageHeader title="Security Tool Inventory" description="Licences, deployment coverage, integration, effectiveness and KEEP…INVESTIGATE recommendations"
-        actions={<Link href={`/intelligence/agents/INVESTMENT?q=${encodeURIComponent("Are we maximising our existing security tools? Recommend KEEP, OPTIMIZE, EXPAND, CONSOLIDATE, REPLACE, RETIRE, ACQUIRE or INVESTIGATE for each, with evidence.")}`} className="rounded border border-ai/40 px-2 py-1 text-[12px] text-ai hover:bg-ai/10">Run AI tool assessment</Link>} />
+      <PageHeader title="Security Tools and Investments" description="Licences, deployment coverage, integration, effectiveness and KEEP…INVESTIGATE recommendations"
+        actions={<Link href={`/intelligence/agents/INVESTMENT?q=${encodeURIComponent("Are we maximising our existing security tools? Recommend KEEP, OPTIMIZE, EXPAND, CONSOLIDATE, REPLACE, RETIRE, ACQUIRE or INVESTIGATE for each, with evidence.")}`} className="rounded border border-ai/40 px-2 py-1 text-[13px] text-ai hover:bg-ai/10">Run AI tool assessment</Link>} />
       <StatGrid>
         <Stat label="Products" value={products.length} />
         <Stat label="Annual cost" value={php(products.reduce((s, p) => s + Number(p.annualCostPhp), 0), { compact: true })} />
@@ -33,7 +33,7 @@ export default async function Tools() {
       </Card>
       <Card title="Capability overlap" subtitle="Rows: products. Columns: capabilities. Filled = enabled, outline = supported but not enabled. Columns highlighted where two or more products are enabled.">
         <div className="overflow-x-auto">
-          <table className="border-separate border-spacing-[2px] text-[11px]">
+          <table className="border-separate border-spacing-[2px] text-[12px]">
             <thead><tr><th className="min-w-44 text-left font-medium text-muted">Product</th>{caps.map((c) => { const o = overlap.some((x) => x.c.id === c.id); return <th key={c.id} className={cn("w-14 align-bottom font-medium", o ? "text-warn" : "text-muted")}><div className="mx-auto w-14 leading-tight">{c.name}</div></th>; })}</tr></thead>
             <tbody>{products.map((p) => (
               <tr key={p.id}><td className="truncate pr-2"><Link href={`/management/tools/${p.code}`} className="hover:text-accent">{p.name}</Link></td>
@@ -43,9 +43,9 @@ export default async function Tools() {
             ))}</tbody>
           </table>
         </div>
-        <ul className="mt-2 text-[12px]">{overlap.map((x) => <li key={x.c.id}><b>{x.c.name}</b>: {x.enabled.map((p) => p.name).join(", ")}</li>)}</ul>
+        <ul className="mt-2 text-[13px]">{overlap.map((x) => <li key={x.c.id}><b>{x.c.name}</b>: {x.enabled.map((p) => p.name).join(", ")}</li>)}</ul>
       </Card>
-      <p className="text-[11px] text-muted">Recommendation scale: {["KEEP", "OPTIMIZE", "EXPAND", "CONSOLIDATE", "REPLACE", "RETIRE", "ACQUIRE", "INVESTIGATE"].map((r) => <Badge key={r} value={r} className="mr-1" />)}</p>
+      <p className="text-[12px] text-muted">Recommendation scale: {["KEEP", "OPTIMIZE", "EXPAND", "CONSOLIDATE", "REPLACE", "RETIRE", "ACQUIRE", "INVESTIGATE"].map((r) => <Badge key={r} value={r} className="mr-1" />)}</p>
     </div>
   );
 }

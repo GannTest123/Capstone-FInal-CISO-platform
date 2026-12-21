@@ -21,18 +21,18 @@ export default async function Roadmap({ searchParams }: PageProps<"/management/r
         <Stat label="Average progress" value={`${Math.round(all.reduce((s, i) => s + i.progress, 0) / (all.length || 1))}%`} />
         <Stat label="Funded by investments" value={all.filter((i) => i.investmentId).length} />
       </StatGrid>
-      <div className="flex flex-wrap gap-1 text-[12px]"><a href="?" className={cn("rounded border px-2 py-0.5", !sp.theme && "border-accent")}>All themes</a>{themes.map((t) => <a key={t} href={`?theme=${t}`} className={cn("rounded border px-2 py-0.5", sp.theme === t && "border-accent")}>{t}</a>)}</div>
+      <div className="flex flex-wrap gap-1 text-[13px]"><a href="?" className={cn("rounded border px-2 py-0.5", !sp.theme && "border-accent")}>All themes</a>{themes.map((t) => <a key={t} href={`?theme=${t}`} className={cn("rounded border px-2 py-0.5", sp.theme === t && "border-accent")}>{t}</a>)}</div>
       <Card title="Timeline">
         <div className="overflow-x-auto">
           <div className="grid min-w-[900px] gap-2" style={{ gridTemplateColumns: `140px repeat(${periods.length}, minmax(120px, 1fr))` }}>
-            <div />{periods.map((p) => <div key={p} className="text-center text-[11px] font-medium text-muted">{p}</div>)}
+            <div />{periods.map((p) => <div key={p} className="text-center text-[12px] font-medium text-muted">{p}</div>)}
             {themes.filter((t) => !sp.theme || t === sp.theme).map((t) => (
               <div key={t} className="contents">
-                <div className="py-1 text-[12px] font-medium">{t}</div>
+                <div className="py-1 text-[13px] font-medium">{t}</div>
                 {periods.map((p) => (
                   <div key={p} className="space-y-1 rounded bg-panel-2/40 p-1">
                     {items.filter((i) => i.theme === t && `${i.year} Q${i.quarter}` === p).map((i) => (
-                      <div key={i.id} className="rounded border bg-panel p-1.5 text-[11px]" title={`${i.title} · ${i.ownerName}`}>
+                      <div key={i.id} className="rounded border bg-panel p-1.5 text-[12px]" title={`${i.title} · ${i.ownerName}`}>
                         <div className="line-clamp-2 font-medium">{i.title}</div>
                         <div className="mt-1 h-1 rounded bg-panel-2"><div className={cn("h-1 rounded", i.status === "AT_RISK" ? "bg-bad" : i.status === "DONE" ? "bg-ok" : "bg-accent")} style={{ width: `${i.progress}%` }} /></div>
                         <div className="mt-0.5 flex justify-between text-muted"><Badge value={i.status} /><span className="tabular">{i.progress}%</span></div>

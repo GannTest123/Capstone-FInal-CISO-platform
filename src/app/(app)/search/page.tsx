@@ -33,12 +33,12 @@ export default async function Search({ searchParams }: PageProps<"/search">) {
   return (
     <div className="space-y-3">
       <PageHeader title={has ? `Search: “${q}”` : "Search"} description="Results are limited to what your role may see" synthetic={false} />
-      {!has && <p className="text-[12px] text-muted">Type at least two characters in the search box.</p>}
-      {has && groups.length === 0 && <p className="text-[12px] text-muted">No matching records you are allowed to see.</p>}
+      {!has && <p className="text-[13px] text-muted">Type at least two characters in the search box.</p>}
+      {has && groups.length === 0 && <p className="text-[13px] text-muted">No matching records you are allowed to see.</p>}
       <div className="grid gap-3 lg:grid-cols-2">
         {groups.map((g) => (
           <Card key={g.title} title={`${g.title} (${g.items.length})`}>
-            <ul className="text-[12.5px]">{g.items.map((i) => <li key={i.key} className="flex items-center gap-2 border-t py-1 first:border-0"><Link className="min-w-0 flex-1 truncate text-accent hover:underline" href={i.href}>{i.label}</Link>{i.sub && <span className="text-[11px] text-muted">{i.sub}</span>}{i.badge && <Badge value={i.badge} />}</li>)}</ul>
+            <ul className="text-[13.5px]">{g.items.map((i) => <li key={i.key} className="flex items-center gap-2 border-t py-1 first:border-0"><Link className="min-w-0 flex-1 truncate text-accent hover:underline" href={i.href}>{i.label}</Link>{i.sub && <span className="text-[12px] text-muted">{i.sub}</span>}{i.badge && <Badge value={i.badge} />}</li>)}</ul>
           </Card>
         ))}
       </div>

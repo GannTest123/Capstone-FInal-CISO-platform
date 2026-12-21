@@ -22,8 +22,8 @@ function render(v: unknown, type: ColType = "text") {
     case "pct": return <span className="tabular">{Number(v).toFixed(1)}%</span>;
     case "date": return <span className="tabular">{String(v).slice(0, 10)}</span>;
     case "bool": return v ? <span className="text-ok">Yes</span> : <span className="text-muted">No</span>;
-    case "mono": return <span className="font-mono text-[11.5px]">{String(v)}</span>;
-    case "list": return <span className="text-[11.5px]">{(v as string[]).join(", ")}</span>;
+    case "mono": return <span className="font-mono text-[12.5px]">{String(v)}</span>;
+    case "list": return <span className="text-[12.5px]">{(v as string[]).join(", ")}</span>;
     default: return String(v);
   }
 }
@@ -88,12 +88,12 @@ export function DataTable({ columns, rows, pageSize = 25, exportName, initialFil
             {options(c.key).map((o) => <option key={o} value={o}>{o.replaceAll("_", " ")}</option>)}
           </select>
         ))}
-        <span className="ml-auto text-[11px] text-muted tabular">{filtered.toLocaleString()} of {rows.length.toLocaleString()} rows</span>
+        <span className="ml-auto text-[12px] text-muted tabular">{filtered.toLocaleString()} of {rows.length.toLocaleString()} rows</span>
         {exportName && <button type="button" className={btn} onClick={exportCsv}><Download className="h-3.5 w-3.5" />CSV</button>}
       </div>
       <div className="overflow-x-auto rounded border">
         <table className="w-full border-collapse text-left">
-          <thead className="bg-panel-2 text-[11px] uppercase tracking-wide text-muted">
+          <thead className="bg-panel-2 text-[12px] uppercase tracking-wide text-muted">
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id}>
                 {hg.headers.map((h) => (
@@ -124,7 +124,7 @@ export function DataTable({ columns, rows, pageSize = 25, exportName, initialFil
         </table>
       </div>
       {table.getPageCount() > 1 && (
-        <div className="mt-2 flex items-center justify-end gap-2 text-[11px]">
+        <div className="mt-2 flex items-center justify-end gap-2 text-[12px]">
           <button type="button" className={btn} disabled={!table.getCanPreviousPage()} onClick={() => table.previousPage()}>Prev</button>
           <span className="tabular text-muted">Page {table.getState().pagination.pageIndex + 1} / {table.getPageCount()}</span>
           <button type="button" className={btn} disabled={!table.getCanNextPage()} onClick={() => table.nextPage()}>Next</button>

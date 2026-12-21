@@ -23,11 +23,11 @@ export default async function Integrations() {
       <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
         {ints.map((i) => (
           <Card key={i.id} title={i.name} subtitle={i.category} actions={<><Badge value={i.status} /><Badge value={i.mode} /></>}>
-            <div className="text-[12px]">
+            <div className="text-[13px]">
               <div className="flex justify-between"><span className="text-muted">Last sync</span><span>{fmtDateTime(i.lastSyncAt)}</span></div>
               <div className="flex justify-between"><span className="text-muted">Records</span><span className="tabular">{i.recordsSynced.toLocaleString()}</span></div>
               <div className="flex justify-between"><span className="text-muted">Data quality</span><span className="tabular">{i.dataQuality === null ? "—" : `${i.dataQuality}%`}</span></div>
-              {i.message && <p className="mt-1 text-[11px] text-muted">{i.message}</p>}
+              {i.message && <p className="mt-1 text-[12px] text-muted">{i.message}</p>}
               {canSync && <form action={syncIntegration} className="mt-2"><input type="hidden" name="key" value={i.key} /><button className={btn}>Run mock sync</button></form>}
             </div>
           </Card>

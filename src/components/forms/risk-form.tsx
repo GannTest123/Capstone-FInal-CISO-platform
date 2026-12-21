@@ -29,7 +29,7 @@ export function RiskForm({ r = {}, owners, departments, services }: { r?: R; own
         <div><label className={label} htmlFor="reviewDate">Review date</label><input id="reviewDate" name="reviewDate" type="date" required defaultValue={r.reviewDate} className={input} /></div>
         <div><label className={label} htmlFor="note">Change note</label><input id="note" name="note" className={input} placeholder="Why this changed" /></div>
       </div>
-      <p className="text-[11px] text-muted">Residual likelihood, impact and score are calculated on the server from inherent values and control effectiveness (5×5 matrix).</p>
+      <p className="text-[12px] text-muted">Residual likelihood, impact and score are calculated on the server from inherent values and control effectiveness (5×5 matrix).</p>
     </ActionForm>
   );
 }

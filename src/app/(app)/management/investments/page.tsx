@@ -13,7 +13,7 @@ export default async function Investments() {
   return (
     <div className="space-y-3">
       <PageHeader title="Security Investments" description="Proposals with ALE, ROSI and three-year TCO in Philippine pesos. Missing inputs are shown as missing, never estimated."
-        actions={<Link href={`/intelligence/agents/INVESTMENT?q=${encodeURIComponent("Which security investments should we prioritize? Evaluate existing tools before recommending procurement.")}`} className="rounded border border-ai/40 px-2 py-1 text-[12px] text-ai hover:bg-ai/10">Ask the Security Investment agent</Link>} />
+        actions={<Link href={`/intelligence/agents/INVESTMENT?q=${encodeURIComponent("Which security investments should we prioritize? Evaluate existing tools before recommending procurement.")}`} className="rounded border border-ai/40 px-2 py-1 text-[13px] text-ai hover:bg-ai/10">Ask the Security Investment agent</Link>} />
       <StatGrid>
         <Stat label="Proposals" value={invs.length} />
         <Stat label="Requested (all)" value={php(invs.reduce((s, i) => s + Number(i.amountPhp), 0), { compact: true })} />

@@ -23,10 +23,10 @@ export default async function ExecutionTrace({ params }: PageProps<"/intelligenc
       </Card>
       <Card title={`Trace (${trace.length} steps)`} subtitle="Guardrails, model turns, tool calls and the Audit Challenger check, in order">
         <ol className="space-y-1">{trace.map((t) => (
-          <li key={t.step} className="rounded border bg-panel-2/40 p-2 text-[12px]">
-            <div className="flex items-center gap-2"><span className="font-mono text-[10.5px] text-muted">#{t.step}</span><Badge value={t.type.toUpperCase()} /><span className="font-medium">{t.name}</span>{t.ms !== undefined && <span className="text-muted">{t.ms} ms</span>}{t.tokens && <span className="text-muted">{t.tokens.input}/{t.tokens.output} tok</span>}</div>
-            {t.input !== undefined && <details className="mt-1"><summary className="cursor-pointer text-[11px] text-muted">input</summary><pre className="max-h-48 overflow-auto whitespace-pre-wrap font-mono text-[10.5px]">{typeof t.input === "string" ? t.input : JSON.stringify(t.input, null, 2)}</pre></details>}
-            {t.output !== undefined && <details className="mt-1"><summary className="cursor-pointer text-[11px] text-muted">output</summary><pre className="max-h-64 overflow-auto whitespace-pre-wrap font-mono text-[10.5px]">{typeof t.output === "string" ? t.output : JSON.stringify(t.output, null, 2)}</pre></details>}
+          <li key={t.step} className="rounded border bg-panel-2/40 p-2 text-[13px]">
+            <div className="flex items-center gap-2"><span className="font-mono text-[11.5px] text-muted">#{t.step}</span><Badge value={t.type.toUpperCase()} /><span className="font-medium">{t.name}</span>{t.ms !== undefined && <span className="text-muted">{t.ms} ms</span>}{t.tokens && <span className="text-muted">{t.tokens.input}/{t.tokens.output} tok</span>}</div>
+            {t.input !== undefined && <details className="mt-1"><summary className="cursor-pointer text-[12px] text-muted">input</summary><pre className="max-h-48 overflow-auto whitespace-pre-wrap font-mono text-[11.5px]">{typeof t.input === "string" ? t.input : JSON.stringify(t.input, null, 2)}</pre></details>}
+            {t.output !== undefined && <details className="mt-1"><summary className="cursor-pointer text-[12px] text-muted">output</summary><pre className="max-h-64 overflow-auto whitespace-pre-wrap font-mono text-[11.5px]">{typeof t.output === "string" ? t.output : JSON.stringify(t.output, null, 2)}</pre></details>}
           </li>
         ))}</ol>
       </Card>

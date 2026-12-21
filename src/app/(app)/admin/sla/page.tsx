@@ -26,10 +26,10 @@ export default async function Sla() {
                 </div>
                 <div><label className={label} htmlFor={`p-${p.severity}`}>Approved pause conditions (one per line)</label><textarea id={`p-${p.severity}`} name="pauseConditions" defaultValue={p.pauseConditions.join("\n")} rows={2} className={input} /></div>
                 <div><label className={label} htmlFor={`v-${p.severity}`}>Remediation validation rule</label><input id={`v-${p.severity}`} name="validationRule" defaultValue={p.validationRule} className={input} /></div>
-                <label className="text-[12px]"><input type="checkbox" name="reopenResets" defaultChecked={p.reopenResets} className="mr-1" />Reopened findings restart the SLA clock</label>
-                <p className="text-[11px] text-muted">Exceptions are handled through Risk Acceptance (status RISK_EXCEPTION pauses SLA tracking).</p>
+                <label className="text-[13px]"><input type="checkbox" name="reopenResets" defaultChecked={p.reopenResets} className="mr-1" />Reopened findings restart the SLA clock</label>
+                <p className="text-[12px] text-muted">Exceptions are handled through Risk Acceptance (status RISK_EXCEPTION pauses SLA tracking).</p>
               </ActionForm>
-            ) : <p className="text-[12px]">{p.startEvent} · pauses: {p.pauseConditions.join("; ")} · {p.validationRule}</p>}
+            ) : <p className="text-[13px]">{p.startEvent} · pauses: {p.pauseConditions.join("; ")} · {p.validationRule}</p>}
           </Card>
         ))}
       </div>

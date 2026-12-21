@@ -23,7 +23,7 @@ export default async function Budget({ searchParams }: PageProps<"/management/bu
   const renewals = products.filter((p) => p.renewalDate > now && p.renewalDate.getTime() - now.getTime() < 365 * 86400000);
   return (
     <div className="space-y-3">
-      <PageHeader title="Budget Management" description="Annual and multi-year security budget, plan vs actual, vendor renewals and investments (PHP)" actions={<div className="flex gap-1 text-[12px]">{years.map((y) => <a key={y} href={`?fy=${y}`} className={`rounded border px-2 py-0.5 ${y === fy ? "border-accent font-medium" : "text-muted"}`}>FY{y}</a>)}</div>} />
+      <PageHeader title="Budget and ROSI" description="Annual and multi-year security budget, plan vs actual, vendor renewals and investments (PHP)" actions={<div className="flex gap-1 text-[13px]">{years.map((y) => <a key={y} href={`?fy=${y}`} className={`rounded border px-2 py-0.5 ${y === fy ? "border-accent font-medium" : "text-muted"}`}>FY{y}</a>)}</div>} />
       <StatGrid>
         <Stat label={`FY${fy} planned`} value={php(planned, { compact: true })} />
         <Stat label={`FY${fy} actual`} value={php(actual, { compact: true })} />

@@ -40,12 +40,13 @@ export default async function Vulns({ searchParams }: PageProps<"/operations/vul
   let rows = vulns;
   if (sp.overdue) rows = overdue;
   if (typeof sp.team === "string") rows = rows.filter((v) => v.department.code === sp.team);
+  if (typeof sp.severity === "string") rows = rows.filter((v) => v.severity === sp.severity && OPEN.includes(v.status));
   const crit = policies.find((p) => p.severity === "CRITICAL");
 
   return (
     <div className="space-y-3">
       <PageHeader title="Vulnerability Management" description={`Risk-based prioritisation (CVSS, EPSS, KEV, asset criticality, exposure). Critical SLA: ${crit?.days ?? "?"} ${crit?.calendar.toLowerCase() ?? ""} days from ${crit?.startEvent.toLowerCase() ?? ""}.`}
-        actions={<Link href={`/intelligence/agents/VULN_MGMT?q=${encodeURIComponent("Why are we missing our vulnerability remediation SLA? Review historical tickets and identify systemic process improvements.")}`} className="rounded border border-ai/40 px-2 py-1 text-[12px] text-ai hover:bg-ai/10">Ask the Vulnerability Management agent</Link>} />
+        actions={<Link href={`/intelligence/agents/VULN_MGMT?q=${encodeURIComponent("Why are we missing our vulnerability remediation SLA? Review historical tickets and identify systemic process improvements.")}`} className="rounded border border-ai/40 px-2 py-1 text-[13px] text-ai hover:bg-ai/10">Ask the Vulnerability Management agent</Link>} />
       <StatGrid>
         <Stat label="Open" value={open.length} />
         <Stat label="Overdue (past SLA)" value={overdue.length} tone="bad" href="/operations/vulnerabilities?overdue=1" />
@@ -60,13 +61,13 @@ export default async function Vulns({ searchParams }: PageProps<"/operations/vul
         <Card title="Aging of open vulnerabilities" subtitle="Days since detection"><BarViz data={aging} x="bucket" series={[{ key: "open", label: "Open" }]} height={200} /></Card>
         <Card title="Root causes of delays" subtitle="Late or overdue tickets by root cause"><BarViz data={rootCauses} x="cause" layout="vertical" series={[{ key: "late", label: "Late/overdue" }]} height={200} /></Card>
         <Card title="Recurring findings" subtitle="Same weakness recurring across assets">
-          <ul className="divide-y text-[12px]">{recurringRows.map(([k, n]) => <li key={k} className="flex justify-between py-1"><span className="font-mono text-[11px]">{k}</span><span className="tabular">{n}×</span></li>)}</ul>
+          <ul className="divide-y text-[13px]">{recurringRows.map(([k, n]) => <li key={k} className="flex justify-between py-1"><span className="font-mono text-[12px]">{k}</span><span className="tabular">{n}×</span></li>)}</ul>
         </Card>
         <Card title="Bottlenecks" subtitle="Teams with most overdue and slowest MTTR">
-          <ul className="divide-y text-[12px]">{[...byTeam].sort((a, b) => b.overdue - a.overdue).slice(0, 6).map((t) => <li key={t.team} className="flex justify-between py-1"><Link className="text-accent" href={t.href}>{t.team}</Link><span className="tabular text-muted">{t.overdue} overdue · MTTR {t.mttr ?? "—"} d</span></li>)}</ul>
+          <ul className="divide-y text-[13px]">{[...byTeam].sort((a, b) => b.overdue - a.overdue).slice(0, 6).map((t) => <li key={t.team} className="flex justify-between py-1"><Link className="text-accent" href={t.href}>{t.team}</Link><span className="tabular text-muted">{t.overdue} overdue · MTTR {t.mttr ?? "—"} d</span></li>)}</ul>
         </Card>
       </div>
-      <Card title={`Vulnerabilities${sp.overdue ? " · overdue only" : ""}${sp.team ? ` · team ${sp.team}` : ""}`} actions={(sp.overdue || sp.team) ? <Link className="text-[12px] text-accent" href="/operations/vulnerabilities">Clear filter</Link> : null}>
+      <Card title={`Vulnerabilities${sp.overdue ? " · overdue only" : ""}${sp.team ? ` · team ${sp.team}` : ""}${sp.severity ? ` · open ${sp.severity}` : ""}`} actions={(sp.overdue || sp.team || sp.severity) ? <Link className="text-[13px] text-accent" href="/operations/vulnerabilities">Clear filter</Link> : null}>
         <DataTable exportName="vulnerabilities" rows={rows.map((v) => ({
           code: v.code, title: v.title, cve: v.cve, severity: v.severity, cvss: v.cvss, epss: v.epss, kev: v.kev, priority: v.priorityScore, asset: v.asset.code, team: v.department.code,
           status: v.status, sla: v.slaDueAt.toISOString(), overdue: OPEN.includes(v.status) && v.slaDueAt < now ? "OVERDUE" : null, jira: v.jiraKey, rootCause: v.rootCause, _href: `/operations/vulnerabilities/${v.code}`,

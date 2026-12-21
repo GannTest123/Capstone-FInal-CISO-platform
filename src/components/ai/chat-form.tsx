@@ -21,8 +21,8 @@ export function ChatForm({ agents, defaultAgents, conversationId, initialQuestio
     <form action={action} className="space-y-2">
       {conversationId && <input type="hidden" name="conversationId" value={conversationId} />}
       {multi && (
-        <details className="rounded border bg-panel-2/40 px-2 py-1 text-[12px]" open={sel.length > 1}>
-          <summary className="cursor-pointer select-none text-muted">Agents: {sel.map((k) => agents.find((a) => a.key === k)?.name).join(", ")} <span className="text-[11px]">(assign to several to compare recommendations)</span></summary>
+        <details className="rounded border bg-panel-2/40 px-2 py-1 text-[13px]" open={sel.length > 1}>
+          <summary className="cursor-pointer select-none text-muted">Agents: {sel.map((k) => agents.find((a) => a.key === k)?.name).join(", ")} <span className="text-[12px]">(assign to several to compare recommendations)</span></summary>
           <div className="mt-1 grid grid-cols-2 gap-1 md:grid-cols-4">
             {agents.map((a) => <label key={a.key} className="flex items-center gap-1.5"><input type="checkbox" checked={sel.includes(a.key)} onChange={(e) => setSel(e.target.checked ? [...sel, a.key].slice(0, 6) : sel.filter((x) => x !== a.key))} />{a.name}</label>)}
           </div>
@@ -34,10 +34,10 @@ export function ChatForm({ agents, defaultAgents, conversationId, initialQuestio
           onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) (e.currentTarget.form as HTMLFormElement).requestSubmit(); }} />
         <button className={`${btnPrimary} self-end`} disabled={pending || sel.length === 0}><Send className="h-3.5 w-3.5" />{pending ? "Running…" : "Send"}</button>
       </div>
-      {state?.error && <p role="alert" className="text-[12px] text-bad">{state.error}</p>}
-      {pending && <p className="text-[12px] text-ai">Agents are working: retrieving evidence and calling read-only tools…</p>}
+      {state?.error && <p role="alert" className="text-[13px] text-bad">{state.error}</p>}
+      {pending && <p className="text-[13px] text-ai">Agents are working: retrieving evidence and calling read-only tools…</p>}
       {examples.length > 0 && !conversationId && (
-        <div className="flex flex-wrap gap-1">{examples.map((e) => <button type="button" key={e} onClick={() => setQ(e)} className="rounded-full border px-2 py-0.5 text-[11px] text-muted hover:border-ai/50 hover:text-fg">{e}</button>)}</div>
+        <div className="flex flex-wrap gap-1">{examples.map((e) => <button type="button" key={e} onClick={() => setQ(e)} className="rounded-full border px-2 py-0.5 text-[12px] text-muted hover:border-ai/50 hover:text-fg">{e}</button>)}</div>
       )}
     </form>
   );

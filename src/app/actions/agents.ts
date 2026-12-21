@@ -88,3 +88,12 @@ export async function reviewAgentFinding(_p: unknown, form: FormData) {
   revalidatePath("/intelligence/agents");
   return { ok: true, message: `Approved; created ${code}` };
 }
+
+/** Messages of one of the caller's own conversations, for the floating agent panel. */
+export async function loadConversation(id: string) {
+  const user = await requireUser("agent:use");
+  const cid = z.string().max(40).parse(id);
+  const conv = await prisma.aiConversation.findFirst({ where: { id: cid, userId: user.id }, include: { messages: { orderBy: { createdAt: "asc" } } } });
+  if (!conv) return null;
+  return { id: conv.id, title: conv.title, messages: conv.messages.map((m) => ({ id: m.id, role: m.role, content: m.content, payload: m.payload, executionId: m.executionId, createdAt: m.createdAt })) };
+}

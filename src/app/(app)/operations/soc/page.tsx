@@ -18,7 +18,7 @@ export default async function Soc() {
   const cats = [...new Set(incs.map((i) => i.category))].map((c) => ({ category: c, open: incs.filter((i) => i.category === c && i.status !== "CLOSED").length, closed: incs.filter((i) => i.category === c && i.status === "CLOSED").length, href: "/operations/incidents" }));
   return (
     <div className="space-y-3">
-      <PageHeader title="SOC Dashboard" description="Security operations at a glance: incidents, monitoring coverage, detections and current threats" />
+      <PageHeader title="SOC Operations" description="Security operations at a glance: incidents, monitoring coverage, detections and current threats" />
       <StatGrid>
         <Stat label="Open incidents" value={incs.filter((i) => i.status === "OPEN").length} tone="bad" href="/operations/incidents" />
         <Stat label="Contained, not resolved" value={incs.filter((i) => i.status === "CONTAINED").length} tone="warn" />
@@ -30,8 +30,8 @@ export default async function Soc() {
       <div className="grid gap-3 lg:grid-cols-2">
         <Card title="Incidents by category"><BarViz data={cats} x="category" series={[{ key: "open", label: "Not closed", stack: "a" }, { key: "closed", label: "Closed", stack: "a" }]} height={220} /></Card>
         <Card title="Latest relevant threat intelligence">
-          <ul className="divide-y text-[12px]">{intel.map((t) => <li key={t.id} className="py-1.5"><div className="flex items-center gap-2"><Badge value={t.severity} /><span className="font-medium">{t.title}</span></div><p className="text-muted">{t.source} · {t.publishedAt.toISOString().slice(0, 10)} · {t.techniques.join(", ")}</p></li>)}</ul>
-          <Link href="/operations/threat-intel" className="text-[12px] text-accent">All threat intelligence</Link>
+          <ul className="divide-y text-[13px]">{intel.map((t) => <li key={t.id} className="py-1.5"><div className="flex items-center gap-2"><Badge value={t.severity} /><span className="font-medium">{t.title}</span></div><p className="text-muted">{t.source} · {t.publishedAt.toISOString().slice(0, 10)} · {t.techniques.join(", ")}</p></li>)}</ul>
+          <Link href="/operations/threat-intel" className="text-[13px] text-accent">All threat intelligence</Link>
         </Card>
       </div>
     </div>

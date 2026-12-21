@@ -23,7 +23,7 @@ export default async function Compliance({ searchParams }: PageProps<"/governanc
   const oblRows = obl.filter((o) => !src || o.source === src);
   return (
     <div className="space-y-3">
-      <PageHeader title="Compliance Center" description="Regulatory obligations, framework library, control library with multi-framework mappings, evidence and control testing" />
+      <PageHeader title="Regulatory Compliance" description="Regulatory obligations, framework library, control library with multi-framework mappings, evidence and control testing" />
       <StatGrid>
         <Stat label="Obligations compliant" value={`${obl.filter((o) => o.status === "COMPLIANT").length}/${obl.length}`} />
         <Stat label="Evidence missing/expired" value={obl.filter((o) => o.evidenceStatus !== "AVAILABLE").length} tone="warn" />

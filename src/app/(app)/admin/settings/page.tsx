@@ -27,7 +27,7 @@ export default async function Settings() {
               <input type="hidden" name="key" value={s.key} />
               <textarea name="value" defaultValue={JSON.stringify(s.value, null, 2)} rows={6} className={`${input} font-mono`} aria-label={`${s.key} value`} />
             </ActionForm>
-          ) : <pre className="font-mono text-[11px]">{JSON.stringify(s.value, null, 2)}</pre>}
+          ) : <pre className="font-mono text-[12px]">{JSON.stringify(s.value, null, 2)}</pre>}
         </Card>
       ))}
     </div>

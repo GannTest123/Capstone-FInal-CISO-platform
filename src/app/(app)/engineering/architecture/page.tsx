@@ -35,20 +35,20 @@ export default async function Architecture({ searchParams }: PageProps<"/enginee
   return (
     <div className="space-y-3">
       <PageHeader title="Security Architecture" description="Business service architectures with trust boundaries and security control overlays (built from asset dependencies in the inventory)"
-        actions={<Link href={`/intelligence/agents/ARCHITECTURE?q=${q}`} className="rounded border border-ai/40 px-2 py-1 text-[12px] text-ai hover:bg-ai/10">AI-assisted architecture review</Link>} />
-      <div className="flex flex-wrap items-center gap-1 text-[12px]">
+        actions={<Link href={`/intelligence/agents/ARCHITECTURE?q=${q}`} className="rounded border border-ai/40 px-2 py-1 text-[13px] text-ai hover:bg-ai/10">AI-assisted architecture review</Link>} />
+      <div className="flex flex-wrap items-center gap-1 text-[13px]">
         {services.map((s) => <Link key={s.code} href={`?service=${s.code}&overlay=${overlay}`} className={cn("rounded border px-2 py-0.5", s.code === svc.code ? "border-accent bg-accent/10 font-medium" : "text-muted hover:text-fg")}>{s.name}</Link>)}
       </div>
-      <div className="flex flex-wrap items-center gap-1 text-[11px]">
+      <div className="flex flex-wrap items-center gap-1 text-[12px]">
         <span className="text-muted">Control overlay:</span>
         <Link href={`?service=${svc.code}&overlay=worst`} className={cn("rounded border px-1.5 py-0.5", overlay === "worst" && "border-accent")}>Worst status</Link>
         {caps.map((c) => <Link key={c.key} href={`?service=${svc.code}&overlay=${encodeURIComponent(c.name)}`} className={cn("rounded border px-1.5 py-0.5", overlay === c.name && "border-accent")}>{c.name}</Link>)}
       </div>
       <ArchDiagram nodes={nodes} edges={edges} overlay={overlay} />
-      <p className="text-[11px] text-muted">Showing {nodes.length} of {assets.length} components in {svc.name}. Border: red missing/ineffective · blue unknown · amber partial · green verified · grey N/A.</p>
+      <p className="text-[12px] text-muted">Showing {nodes.length} of {assets.length} components in {svc.name}. Border: red missing/ineffective · blue unknown · amber partial · green verified · grey N/A.</p>
       <div className="grid gap-3 lg:grid-cols-2">
         <Card title="Architecture review history">
-          {reviews.length === 0 ? <p className="text-[12px] text-muted">No reviews recorded for this service yet.</p> : <ul className="text-[12px]">{reviews.map((r) => <li key={r.id} className="border-t py-1 first:border-0">{fmtDateTime(r.createdAt)} · {r.actor?.name} · {r.action} · {JSON.stringify(r.detail)}</li>)}</ul>}
+          {reviews.length === 0 ? <p className="text-[13px] text-muted">No reviews recorded for this service yet.</p> : <ul className="text-[13px]">{reviews.map((r) => <li key={r.id} className="border-t py-1 first:border-0">{fmtDateTime(r.createdAt)} · {r.actor?.name} · {r.action} · {JSON.stringify(r.detail)}</li>)}</ul>}
         </Card>
         {can(user, "finding:write") || can(user, "architecture:write") ? (
           <Card title="Create remediation task from review">

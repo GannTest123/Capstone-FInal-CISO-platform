@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requirePage } from "@/server/guard";
 import { prisma } from "@/server/db";
 import { Card, PageHeader, Stat, StatGrid, input, label } from "@/components/ui/primitives";
@@ -6,7 +7,9 @@ import { ActionForm } from "@/components/ui/action-form";
 import { createIncident, advanceIncident } from "@/app/actions/incidents";
 import { can } from "@/lib/rbac";
 
-export default async function Incidents() {
+export default async function Incidents({ searchParams }: PageProps<"/operations/incidents">) {
+  const sp = await searchParams;
+  const sev = typeof sp.severity === "string" ? sp.severity : null;
   const user = await requirePage("incident:read");
   const [incs, services] = await Promise.all([
     prisma.incident.findMany({ include: { businessService: true }, orderBy: { detectedAt: "desc" } }),
@@ -21,14 +24,14 @@ export default async function Incidents() {
       <PageHeader title="Incident Management" description="Incidents, containment and BSP reportability (major cyber incidents are reportable under MORB; check the knowledge base for the current timelines)." />
       <StatGrid>
         <Stat label="Open (not closed)" value={openOnes.length} />
-        <Stat label="Critical/High open" value={openOnes.filter((i) => ["CRITICAL", "HIGH"].includes(i.severity)).length} tone="bad" />
+        <Stat label="SEV1/SEV2 open" value={openOnes.filter((i) => ["SEV1", "SEV2"].includes(i.severity)).length} tone="bad" />
         <Stat label="Mean time to contain" value={mttc === null ? "—" : `${mttc.toFixed(1)} h`} />
         <Stat label="BSP-reportable" value={incs.filter((i) => i.reportableToBsp).length} tone="warn" />
         <Stat label="Total (all time)" value={incs.length} />
         <Stat label="Categories" value={new Set(incs.map((i) => i.category)).size} />
       </StatGrid>
-      <Card title="Incidents">
-        <DataTable exportName="incidents" rows={incs.map((i) => ({ code: i.code, title: i.title, category: i.category, severity: i.severity, status: i.status, service: i.businessService?.name ?? null, lead: i.lead, detected: i.detectedAt.toISOString(), ttc: hours(i.detectedAt, i.containedAt)?.toFixed(1) ?? null, bsp: i.reportableToBsp, summary: i.summary }))}
+      <Card title={`Incidents${sev ? ` · ${sev} only` : ""}`} actions={sev ? <Link className="text-[13px] text-accent" href="/operations/incidents">Clear filter</Link> : null}>
+        <DataTable exportName="incidents" rows={incs.filter((i) => !sev || i.severity === sev).map((i) => ({ code: i.code, title: i.title, category: i.category, severity: i.severity, status: i.status, service: i.businessService?.name ?? null, lead: i.lead, detected: i.detectedAt.toISOString(), ttc: hours(i.detectedAt, i.containedAt)?.toFixed(1) ?? null, bsp: i.reportableToBsp, summary: i.summary }))}
           columns={[{ key: "code", label: "ID", type: "mono" }, { key: "title", label: "Title" }, { key: "category", label: "Category", filter: true }, { key: "severity", label: "Severity", type: "badge", filter: true }, { key: "status", label: "Status", type: "badge", filter: true }, { key: "service", label: "Service", filter: true }, { key: "lead", label: "Lead" }, { key: "detected", label: "Detected", type: "date" }, { key: "ttc", label: "Hours to contain" }, { key: "bsp", label: "BSP reportable", type: "bool" }]} />
       </Card>
       {can(user, "incident:write") && (
@@ -41,7 +44,7 @@ export default async function Incidents() {
                 <div><label className={label} htmlFor="severity">Severity</label><select id="severity" name="severity" className={input}>{["CRITICAL", "HIGH", "MEDIUM", "LOW"].map((c) => <option key={c}>{c}</option>)}</select></div>
                 <div><label className={label} htmlFor="serviceCode">Business service</label><select id="serviceCode" name="serviceCode" className={input}><option value="">—</option>{services.map((s) => <option key={s.code} value={s.code}>{s.name}</option>)}</select></div>
                 <div><label className={label} htmlFor="lead">Incident lead</label><input id="lead" name="lead" required defaultValue={user.name} className={input} /></div>
-                <label className="flex items-center gap-2 pt-4 text-[12px]"><input type="checkbox" name="reportableToBsp" />Potentially reportable to BSP</label>
+                <label className="flex items-center gap-2 pt-4 text-[13px]"><input type="checkbox" name="reportableToBsp" />Potentially reportable to BSP</label>
               </div>
               <div><label className={label} htmlFor="summary">Summary</label><textarea id="summary" name="summary" required rows={3} className={input} /></div>
             </ActionForm>

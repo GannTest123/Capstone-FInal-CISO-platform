@@ -21,7 +21,7 @@ export default async function EnterpriseRisk() {
   const appetiteBreach = risks.filter((r) => (r.appetite === "LOW" && r.residualScore >= 12) || (r.appetite === "MODERATE" && r.residualScore >= 20));
   return (
     <div className="space-y-3">
-      <PageHeader title="Enterprise Risk Dashboard" description="Inherent vs residual exposure, appetite breaches and trend" />
+      <PageHeader title="Enterprise Risk Management" description="Inherent vs residual exposure, appetite breaches and trend" />
       <StatGrid>
         <Stat label="Open risks" value={risks.length} href="/governance/risk-register" />
         <Stat label="Average inherent" value={(risks.reduce((s, r) => s + r.inherentScore, 0) / (risks.length || 1)).toFixed(1)} />
@@ -37,7 +37,7 @@ export default async function EnterpriseRisk() {
         <Card title="Residual vs target by category"><BarViz data={cats} x="category" series={[{ key: "avgResidual", label: "Avg residual" }, { key: "avgTarget", label: "Avg target" }]} height={220} /></Card>
         <Card title="Critical and high risks by department"><BarViz data={depts} x="dept" series={[{ key: "critical", label: "Critical", color: "var(--bad)", stack: "a" }, { key: "high", label: "High", color: "var(--warn)", stack: "a" }]} height={220} /></Card>
         <Card title="Outside risk appetite">
-          <ul className="divide-y text-[12px]">{appetiteBreach.slice(0, 10).map((r) => <li key={r.id} className="flex gap-2 py-1"><Link className="font-mono text-[11px] text-accent" href={`/governance/risk-register/${r.code}`}>{r.code}</Link><span className="flex-1 truncate">{r.title}</span><span className="tabular">{r.residualScore}</span><span className="text-muted">{r.appetite.toLowerCase()}</span></li>)}</ul>
+          <ul className="divide-y text-[13px]">{appetiteBreach.slice(0, 10).map((r) => <li key={r.id} className="flex gap-2 py-1"><Link className="font-mono text-[12px] text-accent" href={`/governance/risk-register/${r.code}`}>{r.code}</Link><span className="flex-1 truncate">{r.title}</span><span className="tabular">{r.residualScore}</span><span className="text-muted">{r.appetite.toLowerCase()}</span></li>)}</ul>
         </Card>
       </div>
     </div>

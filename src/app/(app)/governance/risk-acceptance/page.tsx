@@ -29,7 +29,7 @@ export default async function Acceptances({ searchParams }: PageProps<"/governan
         <form action={expireAcceptances}><button className={btn}>Mark {pastExpiry.length} past-expiry as expired</button></form>) : null}>
         <DataTable exportName="risk-acceptances" rows={accs.map((a) => ({ code: a.code, subject: a.risk ? `${a.risk.code} · ${a.risk.title}` : a.finding ? `${a.finding.code} · ${a.finding.title}` : null, status: a.status, requester: a.requester.name, owner: a.businessOwner.name, expires: a.expiresAt.toISOString(), pastExpiry: ["APPROVED", "PERIODIC_REVIEW"].includes(a.status) && a.expiresAt < now ? "OVERDUE" : null, _href: `/governance/risk-acceptance/${a.code}` }))}
           columns={[{ key: "code", label: "ID", type: "mono", link: "_href" }, { key: "subject", label: "Risk / finding" }, { key: "status", label: "Stage", type: "badge", filter: true }, { key: "requester", label: "Requester" }, { key: "owner", label: "Business owner" }, { key: "expires", label: "Expires", type: "date" }, { key: "pastExpiry", label: "Expiry", type: "badge" }]} initialFilters={{}} />
-        <p className="mt-2 text-[11px] text-muted">Stages: {STAGES.join(" · ")}</p>
+        <p className="mt-2 text-[12px] text-muted">Stages: {STAGES.join(" · ")}</p>
       </Card>
       {can(user, "acceptance:submit") && (
         <Card title="Request a risk acceptance">

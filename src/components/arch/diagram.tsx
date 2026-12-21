@@ -48,16 +48,16 @@ export function ArchDiagram({ nodes, edges, overlay }: { nodes: ArchNode[]; edge
           <Controls />
         </ReactFlow>
       </div>
-      <aside className="rounded-md border bg-panel p-3 text-[12px]">
+      <aside className="rounded-md border bg-panel p-3 text-[13px]">
         {!sel ? <p className="text-muted">Select a component to see its owner, controls, standards, findings, monitoring and tools. Border colour shows the selected control overlay.</p> : (
           <div className="space-y-2">
-            <div><div className="text-[13px] font-semibold">{sel.name}</div><div className="font-mono text-[11px] text-muted">{sel.code} · {sel.type} · criticality {sel.criticality}{sel.internet ? " · internet-facing" : ""}</div></div>
+            <div><div className="text-[14px] font-semibold">{sel.name}</div><div className="font-mono text-[12px] text-muted">{sel.code} · {sel.type} · criticality {sel.criticality}{sel.internet ? " · internet-facing" : ""}</div></div>
             <div><span className="text-muted">Owner:</span> {sel.owner}</div>
             <div><span className="text-muted">Monitoring coverage:</span> <Badge value={sel.monitoring} /></div>
-            <div><div className="text-muted">Security controls</div><ul>{sel.controls.filter((c) => c.status !== "GRAY").map((c) => <li key={c.capability} className="flex justify-between"><span>{c.capability}</span><span className="flex items-center gap-1">{c.product && <span className="text-[10.5px] text-muted">{c.product}</span>}<Badge value={c.status} /></span></li>)}</ul></div>
+            <div><div className="text-muted">Security controls</div><ul>{sel.controls.filter((c) => c.status !== "GRAY").map((c) => <li key={c.capability} className="flex justify-between"><span>{c.capability}</span><span className="flex items-center gap-1">{c.product && <span className="text-[11.5px] text-muted">{c.product}</span>}<Badge value={c.status} /></span></li>)}</ul></div>
             <div><span className="text-muted">Associated tools:</span> {sel.tools.join(", ") || "none"}</div>
             <div><span className="text-muted">Applicable standards:</span> {sel.standards.join("; ")}</div>
-            <div><div className="text-muted">Existing findings</div>{sel.findings.length ? <ul>{sel.findings.map((f) => <li key={f.code}><Link className="font-mono text-[11px] text-accent" href={`/management/gap-analysis/${f.code}`}>{f.code}</Link> <Badge value={f.severity} /> {f.title}</li>)}</ul> : <span className="text-muted">none</span>}</div>
+            <div><div className="text-muted">Existing findings</div>{sel.findings.length ? <ul>{sel.findings.map((f) => <li key={f.code}><Link className="font-mono text-[12px] text-accent" href={`/management/gap-analysis/${f.code}`}>{f.code}</Link> <Badge value={f.severity} /> {f.title}</li>)}</ul> : <span className="text-muted">none</span>}</div>
             <Link className="text-accent" href={`/management/coverage-matrix?asset=${sel.code}`}>Open in coverage matrix</Link>
           </div>
         )}

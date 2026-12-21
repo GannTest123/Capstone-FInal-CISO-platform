@@ -8,7 +8,7 @@ export default async function Testing() {
   const tests = await prisma.securityTest.findMany({ orderBy: { performedAt: "desc" } });
   return (
     <div className="space-y-3">
-      <PageHeader title="Security Testing Assurance" description="Penetration tests, red team, VAPT, API testing and retests" />
+      <PageHeader title="Offensive Security Assessments" description="Penetration tests, red team, VAPT, API testing and retests" />
       <Notice tone="warn">AI agents never execute security testing. This page tracks tests performed by authorised providers.</Notice>
       <StatGrid>
         <Stat label="Tests (12 months)" value={tests.length} />

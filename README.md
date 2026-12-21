@@ -106,3 +106,5 @@ Keys are read only on the server; nothing is sent to the browser. For better ret
 ## Content and licensing
 
 Only public regulatory texts are in `corpus/`: BSP MORB 2023 (Part 1 Ch. 4 risk management, Appendices 74–79, 103, 113) and RA 10173. Proprietary framework content (ISACA, ISC2, ISO, PCI, NIST excerpts) is **not** included; the framework library stores names and the bank's own mappings only, and agents answer "not in my sources" for frameworks outside the corpus.
+
+The visual design follows [Vision UI Dashboard React](https://github.com/creativetimofficial/vision-ui-dashboard-react) (MIT licence, © 2021 Creative Tim, design by Simmmple): its palette, gradients and card styling are re-implemented as Tailwind tokens in `src/app/globals.css`. No Vision UI source code or images are copied. The font is Plus Jakarta Sans (SIL Open Font Licence) via `@fontsource-variable/plus-jakarta-sans`.

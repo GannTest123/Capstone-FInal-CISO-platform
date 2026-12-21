@@ -35,10 +35,10 @@ export default async function RiskDetail({ params }: PageProps<"/governance/risk
       </div>
       <div className="grid gap-3 lg:grid-cols-2">
         <Card title="Open findings on the same business service">
-          {findings.length === 0 ? <p className="text-[12px] text-muted">None.</p> : <ul className="text-[12px]">{findings.map((f) => <li key={f.id} className="flex gap-2 border-t py-1 first:border-0"><Link className="font-mono text-[11px] text-accent" href={`/management/gap-analysis/${f.code}`}>{f.code}</Link><Badge value={f.severity} /><span>{f.title}</span></li>)}</ul>}
+          {findings.length === 0 ? <p className="text-[13px] text-muted">None.</p> : <ul className="text-[13px]">{findings.map((f) => <li key={f.id} className="flex gap-2 border-t py-1 first:border-0"><Link className="font-mono text-[12px] text-accent" href={`/management/gap-analysis/${f.code}`}>{f.code}</Link><Badge value={f.severity} /><span>{f.title}</span></li>)}</ul>}
         </Card>
-        <Card title="Risk acceptances" actions={can(user, "acceptance:submit") ? <Link className="text-[12px] text-accent" href={`/governance/risk-acceptance?risk=${r.code}#submit`}>Request acceptance</Link> : null}>
-          {r.acceptances.length === 0 ? <p className="text-[12px] text-muted">None.</p> : <ul className="text-[12px]">{r.acceptances.map((a) => <li key={a.id} className="flex gap-2 border-t py-1 first:border-0"><Link className="font-mono text-[11px] text-accent" href={`/governance/risk-acceptance/${a.code}`}>{a.code}</Link><Badge value={a.status} /><span>expires {fmtDate(a.expiresAt)}</span></li>)}</ul>}
+        <Card title="Risk acceptances" actions={can(user, "acceptance:submit") ? <Link className="text-[13px] text-accent" href={`/governance/risk-acceptance?risk=${r.code}#submit`}>Request acceptance</Link> : null}>
+          {r.acceptances.length === 0 ? <p className="text-[13px] text-muted">None.</p> : <ul className="text-[13px]">{r.acceptances.map((a) => <li key={a.id} className="flex gap-2 border-t py-1 first:border-0"><Link className="font-mono text-[12px] text-accent" href={`/governance/risk-acceptance/${a.code}`}>{a.code}</Link><Badge value={a.status} /><span>expires {fmtDate(a.expiresAt)}</span></li>)}</ul>}
         </Card>
       </div>
       {editable && l && (

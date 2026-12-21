@@ -22,7 +22,7 @@ export default async function AcceptanceDetail({ params }: PageProps<"/governanc
   return (
     <div className="space-y-3">
       <PageHeader title={`${a.code} · Risk acceptance`} description={a.risk ? `${a.risk.code} · ${a.risk.title}` : a.finding?.title} actions={<Badge value={a.status} />} />
-      <div className="flex flex-wrap items-center gap-1 text-[11px]">
+      <div className="flex flex-wrap items-center gap-1 text-[12px]">
         {PATH.map((s, i) => <span key={s} className={cn("rounded border px-2 py-0.5", i < idx ? "border-ok/40 text-ok" : i === idx ? "border-accent bg-accent/10 font-semibold" : "text-muted")}>{s.replaceAll("_", " ")}</span>)}
         {["REJECTED", "EXPIRED"].includes(a.status) && <Badge value={a.status} />}
       </div>
@@ -40,11 +40,11 @@ export default async function AcceptanceDetail({ params }: PageProps<"/governanc
               </div>
             </ActionForm>
           ) : <Notice tone="warn">You cannot act on this stage: {check.reason}.</Notice>
-        ) : <p className="text-[12px] text-muted">No further decisions: the request is {a.status.toLowerCase()}.</p>}
+        ) : <p className="text-[13px] text-muted">No further decisions: the request is {a.status.toLowerCase()}.</p>}
       </Card>
       <Card title="Approval trail">
-        {steps.length === 0 ? <p className="text-[12px] text-muted">No decisions yet.</p> : (
-          <ul className="text-[12px]">{steps.map((s) => <li key={s.id} className="border-t py-1 first:border-0">{fmtDateTime(s.decidedAt)} · <b>{s.stage.replaceAll("_", " ")}</b> · {s.decision} by {s.approver.name} ({s.approver.role.name}){s.comment ? ` · “${s.comment}”` : ""}</li>)}</ul>
+        {steps.length === 0 ? <p className="text-[13px] text-muted">No decisions yet.</p> : (
+          <ul className="text-[13px]">{steps.map((s) => <li key={s.id} className="border-t py-1 first:border-0">{fmtDateTime(s.decidedAt)} · <b>{s.stage.replaceAll("_", " ")}</b> · {s.decision} by {s.approver.name} ({s.approver.role.name}){s.comment ? ` · “${s.comment}”` : ""}</li>)}</ul>
         )}
       </Card>
     </div>

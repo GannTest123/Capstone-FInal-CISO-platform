@@ -32,13 +32,13 @@ export default async function Tool({ params }: PageProps<"/management/tools/[cod
       </Card>
       <div className="grid gap-3 lg:grid-cols-3">
         <Card title="Capabilities">
-          <ul className="text-[12px]">{p.capabilities.map((c) => <li key={c.id} className="flex justify-between border-t py-1 first:border-0"><span>{c.capability.name}</span>{c.enabled ? <Badge value="ENABLED" className="text-ok" /> : <Badge value="NOT_ENABLED" />}</li>)}</ul>
+          <ul className="text-[13px]">{p.capabilities.map((c) => <li key={c.id} className="flex justify-between border-t py-1 first:border-0"><span>{c.capability.name}</span>{c.enabled ? <Badge value="ENABLED" className="text-ok" /> : <Badge value="NOT_ENABLED" />}</li>)}</ul>
         </Card>
         <Card title="Related compliance requirements">
-          {reqs.length ? <ul className="text-[12px]">{reqs.map((r) => <li key={r} className="border-t py-1 first:border-0">{r}</li>)}</ul> : <p className="text-[12px] text-muted">No control implementations recorded for this product.</p>}
+          {reqs.length ? <ul className="text-[13px]">{reqs.map((r) => <li key={r} className="border-t py-1 first:border-0">{r}</li>)}</ul> : <p className="text-[13px] text-muted">No control implementations recorded for this product.</p>}
         </Card>
         <Card title="Related open findings">
-          {findings.length ? <ul className="text-[12px]">{findings.map((f) => <li key={f.id} className="border-t py-1 first:border-0"><Link className="font-mono text-[11px] text-accent" href={`/management/gap-analysis/${f.code}`}>{f.code}</Link> {f.title}</li>)}</ul> : <p className="text-[12px] text-muted">None matched.</p>}
+          {findings.length ? <ul className="text-[13px]">{findings.map((f) => <li key={f.id} className="border-t py-1 first:border-0"><Link className="font-mono text-[12px] text-accent" href={`/management/gap-analysis/${f.code}`}>{f.code}</Link> {f.title}</li>)}</ul> : <p className="text-[13px] text-muted">None matched.</p>}
         </Card>
       </div>
     </div>

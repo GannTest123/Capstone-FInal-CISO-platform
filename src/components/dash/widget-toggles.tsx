@@ -14,15 +14,15 @@ export function WidgetToggles({ ids, children }: { ids: { id: string; title: str
   return (
     <div>
       <div className="mb-2 flex items-center justify-end gap-2">
-        <span className="text-[11px] text-muted">{ids.length - hidden.length} of {ids.length} widgets shown</span>
+        <span className="text-[12px] text-muted">{ids.length - hidden.length} of {ids.length} widgets shown</span>
         <button type="button" className={btn} onClick={() => setOpen(!open)}><SlidersHorizontal className="h-3.5 w-3.5" />Customise</button>
       </div>
       {open && (
-        <div className="mb-2 grid grid-cols-2 gap-1 rounded-md border bg-panel p-2 text-[12px] md:grid-cols-4">
+        <div className="glass mb-3 grid grid-cols-2 gap-1 rounded-[16px] p-3 text-[13px] md:grid-cols-4">
           {ids.map((w) => <label key={w.id} className="flex items-center gap-1.5"><input type="checkbox" checked={!hidden.includes(w.id)} onChange={() => toggle(w.id)} />{w.title}</label>)}
         </div>
       )}
-      <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-5 lg:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
         {Children.toArray(children).filter((c) => !(isValidElement(c) && hidden.includes((c.props as { "data-widget"?: string })["data-widget"] ?? "")))}
       </div>
     </div>

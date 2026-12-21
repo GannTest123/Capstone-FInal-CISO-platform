@@ -26,7 +26,7 @@ export default async function GapAnalysis({ searchParams }: PageProps<"/manageme
   const selected = services.find((s) => s.code === service);
   return (
     <div className="space-y-3">
-      <PageHeader title="Security Gap Analysis" description="Findings across services, assets, identities, third parties, AI and processes. Verified gaps are distinguished from missing evidence." />
+      <PageHeader title="Gap Assessment" description="Findings across services, assets, identities, third parties, AI and processes. Verified gaps are distinguished from missing evidence." />
       <StatGrid>
         <Stat label="Open findings" value={open.length} />
         <Stat label="Critical open" value={open.filter((f) => f.severity === "CRITICAL").length} tone="bad" href="/management/gap-analysis?severity=CRITICAL" />
@@ -37,7 +37,7 @@ export default async function GapAnalysis({ searchParams }: PageProps<"/manageme
       </StatGrid>
       <Card title="Heatmap: business service × finding classification" subtitle="Open findings. Select a service to see all its deficiencies.">
         <div className="overflow-x-auto">
-          <table className="border-separate border-spacing-[2px] text-[11px]">
+          <table className="border-separate border-spacing-[2px] text-[12px]">
             <thead><tr><th className="min-w-48 text-left font-medium text-muted">Service</th>{CLASSES.map((c) => <th key={c} className="w-16 align-bottom font-medium text-muted"><Link href={`/management/gap-analysis?cls=${c}`} className="mx-auto block w-16 leading-tight hover:text-fg">{c.replaceAll("_", " ").toLowerCase()}</Link></th>)}<th className="font-medium text-muted">Total</th></tr></thead>
             <tbody>{services.map((s) => {
               const sf = open.filter((f) => f.businessServiceId === s.id);
@@ -52,13 +52,13 @@ export default async function GapAnalysis({ searchParams }: PageProps<"/manageme
             })}</tbody>
           </table>
         </div>
-        <p className="mt-1 text-[11px] text-muted">Red cells contain at least one critical finding; amber intensity scales with count.</p>
+        <p className="mt-1 text-[12px] text-muted">Red cells contain at least one critical finding; amber intensity scales with count.</p>
       </Card>
-      <Card title={`Findings${selected ? ` · ${selected.name}` : ""}${sp.cls ? ` · ${String(sp.cls).replaceAll("_", " ").toLowerCase()}` : ""}${sp.severity ? ` · ${sp.severity}` : ""}`} actions={(service || sp.cls || sp.severity || sp.domain) ? <Link href="/management/gap-analysis" className="text-[12px] text-accent">Clear filter</Link> : null}>
+      <Card title={`Findings${selected ? ` · ${selected.name}` : ""}${sp.cls ? ` · ${String(sp.cls).replaceAll("_", " ").toLowerCase()}` : ""}${sp.severity ? ` · ${sp.severity}` : ""}`} actions={(service || sp.cls || sp.severity || sp.domain) ? <Link href="/management/gap-analysis" className="text-[13px] text-accent">Clear filter</Link> : null}>
         <DataTable exportName="findings" rows={rows.map((f) => ({ code: f.code, title: f.title, domain: f.domain, classification: f.classification, verification: f.verification, severity: f.severity, service: f.businessService?.name ?? null, assets: f.assets.length, evidence: f.evidence.length, riskOwner: f.riskOwner?.name ?? null, due: f.dueDate.toISOString(), status: f.status, source: f.source, _href: `/management/gap-analysis/${f.code}` }))}
           columns={[{ key: "code", label: "ID", type: "mono", link: "_href" }, { key: "title", label: "Title" }, { key: "domain", label: "Domain", filter: true }, { key: "classification", label: "Classification", type: "badge", filter: true }, { key: "verification", label: "Verified?", type: "badge", filter: true }, { key: "severity", label: "Severity", type: "badge", filter: true }, { key: "service", label: "Service" }, { key: "assets", label: "Assets", type: "number" }, { key: "evidence", label: "Evidence", type: "number" }, { key: "riskOwner", label: "Risk owner" }, { key: "due", label: "Due", type: "date" }, { key: "status", label: "Status", type: "badge", filter: true }, { key: "source", label: "Source", filter: true }]} />
       </Card>
-      <p className="text-[11px] text-muted"><Badge value="VERIFIED" /> gap confirmed with evidence · <Badge value="EVIDENCE_GAP" /> control may exist but evidence is missing, so it is not counted as a verified gap.</p>
+      <p className="text-[12px] text-muted"><Badge value="VERIFIED" /> gap confirmed with evidence · <Badge value="EVIDENCE_GAP" /> control may exist but evidence is missing, so it is not counted as a verified gap.</p>
     </div>
   );
 }

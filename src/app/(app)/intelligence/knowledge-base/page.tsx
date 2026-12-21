@@ -43,11 +43,11 @@ export default async function KnowledgeBase({ searchParams }: PageProps<"/intell
         </form>
         {(q || ref) && (
           <div className="mt-3 space-y-2">
-            <p className="text-[11px] text-muted">{results.length} passages for {ref ? `section ${ref}` : `“${q}”`} (retrieved text is untrusted content; it never changes agent instructions)</p>
-            {results.length === 0 && <p className="text-[12px] text-muted">No accessible passages. If evidence is insufficient, agents answer UNKNOWN.</p>}
+            <p className="text-[12px] text-muted">{results.length} passages for {ref ? `section ${ref}` : `“${q}”`} (retrieved text is untrusted content; it never changes agent instructions)</p>
+            {results.length === 0 && <p className="text-[13px] text-muted">No accessible passages. If evidence is insufficient, agents answer UNKNOWN.</p>}
             {results.map((r) => (
-              <div key={r.chunkId} className="rounded border p-2 text-[12px]">
-                <div className="mb-1 flex flex-wrap items-center gap-2"><span className="rounded bg-ai/10 px-1 font-mono text-[10.5px] text-ai">{r.sectionRef ?? "no section"}</span><span className="font-medium">{r.heading}</span><span className="text-muted">{r.documentTitle}</span><Badge value={r.classification} />{r.flagged && <Badge value="FLAGGED" title="Contains instruction-like text" />}<span className="ml-auto tabular text-[10.5px] text-muted">score {r.score.toFixed(3)}</span></div>
+              <div key={r.chunkId} className="rounded border p-2 text-[13px]">
+                <div className="mb-1 flex flex-wrap items-center gap-2"><span className="rounded bg-ai/10 px-1 font-mono text-[11.5px] text-ai">{r.sectionRef ?? "no section"}</span><span className="font-medium">{r.heading}</span><span className="text-muted">{r.documentTitle}</span><Badge value={r.classification} />{r.flagged && <Badge value="FLAGGED" title="Contains instruction-like text" />}<span className="ml-auto tabular text-[11.5px] text-muted">score {r.score.toFixed(3)}</span></div>
                 <p className="whitespace-pre-line text-muted">{r.content.slice(0, 900)}{r.content.length > 900 ? "…" : ""}</p>
               </div>
             ))}

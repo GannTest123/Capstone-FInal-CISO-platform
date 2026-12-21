@@ -28,13 +28,13 @@ export default async function FindingDetail({ params }: PageProps<"/management/g
       </Card>
       <div className="grid gap-3 lg:grid-cols-3">
         <Card title={`Affected assets (${f.assets.length})`}>
-          <ul className="max-h-60 overflow-y-auto text-[12px]">{f.assets.map((a) => <li key={a.assetId} className="border-t py-1 first:border-0"><Link className="font-mono text-[11px] text-accent" href={`/management/coverage-matrix?asset=${a.asset.code}`}>{a.asset.code}</Link> {a.asset.name}</li>)}</ul>
+          <ul className="max-h-60 overflow-y-auto text-[13px]">{f.assets.map((a) => <li key={a.assetId} className="border-t py-1 first:border-0"><Link className="font-mono text-[12px] text-accent" href={`/management/coverage-matrix?asset=${a.asset.code}`}>{a.asset.code}</Link> {a.asset.name}</li>)}</ul>
         </Card>
         <Card title={`Evidence (${f.evidence.length})`}>
-          {f.evidence.length === 0 ? <p className="text-[12px] text-muted">No evidence attached.</p> : <ul className="text-[12px]">{f.evidence.map((e) => <li key={e.evidenceId} className="border-t py-1 first:border-0"><span className="font-mono text-[11px]">{e.evidence.code}</span> {e.evidence.title} · {e.evidence.verified ? "verified" : "unverified"}{e.evidence.expiresAt && e.evidence.expiresAt < new Date() ? " · expired" : ""}</li>)}</ul>}
+          {f.evidence.length === 0 ? <p className="text-[13px] text-muted">No evidence attached.</p> : <ul className="text-[13px]">{f.evidence.map((e) => <li key={e.evidenceId} className="border-t py-1 first:border-0"><span className="font-mono text-[12px]">{e.evidence.code}</span> {e.evidence.title} · {e.evidence.verified ? "verified" : "unverified"}{e.evidence.expiresAt && e.evidence.expiresAt < new Date() ? " · expired" : ""}</li>)}</ul>}
         </Card>
         <Card title={`Remediation tasks (${f.tasks.length})`}>
-          {f.tasks.length === 0 ? <p className="text-[12px] text-muted">No tasks yet.</p> : <ul className="text-[12px]">{f.tasks.map((t) => <li key={t.id} className="border-t py-1 first:border-0"><span className="font-mono text-[11px]">{t.code}</span> {t.title} · <Badge value={t.status} /> · {t.assignee?.name ?? "unassigned"} · due {fmtDate(t.dueDate)}{t.createdByAgent ? " · from AI" : ""}</li>)}</ul>}
+          {f.tasks.length === 0 ? <p className="text-[13px] text-muted">No tasks yet.</p> : <ul className="text-[13px]">{f.tasks.map((t) => <li key={t.id} className="border-t py-1 first:border-0"><span className="font-mono text-[12px]">{t.code}</span> {t.title} · <Badge value={t.status} /> · {t.assignee?.name ?? "unassigned"} · due {fmtDate(t.dueDate)}{t.createdByAgent ? " · from AI" : ""}</li>)}</ul>}
         </Card>
       </div>
       {can(user, "finding:write") && (

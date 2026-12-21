@@ -14,7 +14,7 @@ export default async function Privacy() {
   return (
     <div className="space-y-3">
       <PageHeader title="Data Privacy" description="Records of processing, PIAs and Data Privacy Act (RA 10173) obligations"
-        actions={<Link href={`/intelligence/agents/DATA_PRIVACY?q=${encodeURIComponent("Which processing activities have overdue privacy impact assessments, and what does RA 10173 require for sensitive personal information?")}`} className="rounded border border-ai/40 px-2 py-1 text-[12px] text-ai hover:bg-ai/10">Ask the Data Privacy agent</Link>} />
+        actions={<Link href={`/intelligence/agents/DATA_PRIVACY?q=${encodeURIComponent("Which processing activities have overdue privacy impact assessments, and what does RA 10173 require for sensitive personal information?")}`} className="rounded border border-ai/40 px-2 py-1 text-[13px] text-ai hover:bg-ai/10">Ask the Data Privacy agent</Link>} />
       <StatGrid>
         <Stat label="Processing activities" value={acts.length} />
         <Stat label="With sensitive PI" value={acts.filter((a) => a.sensitivePI).length} tone="warn" />

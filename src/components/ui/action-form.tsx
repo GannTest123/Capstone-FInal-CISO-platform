@@ -14,10 +14,10 @@ export function ActionForm({ action, children, submit = "Save", className, okTex
       {children}
       <div className="flex flex-wrap items-center gap-2">
         <button className={btnPrimary} disabled={pending}>{pending ? "Working…" : submit}</button>
-        {state?.error && <span role="alert" className="text-[12px] text-bad">{state.error}</span>}
-        {state?.ok && <span className="text-[12px] text-ok">{state.message ?? (state.created !== undefined ? `Imported ${state.created} records` : okText)}</span>}
+        {state?.error && <span role="alert" className="text-[13px] text-bad">{state.error}</span>}
+        {state?.ok && <span className="text-[13px] text-ok">{state.message ?? (state.created !== undefined ? `Imported ${state.created} records` : okText)}</span>}
       </div>
-      {state?.errors && state.errors.length > 0 && <ul className="text-[11px] text-warn">{state.errors.map((e) => <li key={e}>{e}</li>)}</ul>}
+      {state?.errors && state.errors.length > 0 && <ul className="text-[12px] text-warn">{state.errors.map((e) => <li key={e}>{e}</li>)}</ul>}
     </form>
   );
 }

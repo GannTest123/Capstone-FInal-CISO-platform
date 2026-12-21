@@ -178,3 +178,98 @@ export async function composeBriefing(db: PrismaClient, now = new Date()): Promi
 }
 
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+
+// ───────────── Executive overview (Vision UI layout) ─────────────
+// Every number below is a query over seeded records. Each score carries its
+// calculation, source, scope and computation time so the page can show them.
+
+export interface ScoreDoc { calc: string; source: string; scope: string; asOf: string }
+const DAY = 86_400_000;
+const PENDING_ACCEPTANCE = ["SUBMITTED", "SECURITY_REVIEW", "RISK_REVIEW", "BUSINESS_APPROVAL"];
+const SEV_INCIDENT: Record<string, string> = { SEV1: "CRITICAL", SEV2: "HIGH", SEV3: "MEDIUM", SEV4: "LOW" };
+
+export async function executiveData(db: PrismaClient, now = new Date()) {
+  const asOf = now.toISOString();
+  const t30 = new Date(now.getTime() - 30 * DAY);
+  const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11, 1));
+  const [kpis, critVulns, incidents, risks, closedVulns, tasks, acceptances, overdueAudit] = await Promise.all([
+    kpisWithHistory(db, now),
+    db.vulnerability.findMany({ where: { severity: "CRITICAL" }, select: { status: true, detectedAt: true, remediatedAt: true } }),
+    db.incident.findMany({ orderBy: { detectedAt: "desc" }, include: { businessService: { select: { name: true } } } }),
+    db.risk.findMany({ where: { status: { not: "CLOSED" } }, select: { residualScore: true, targetScore: true } }),
+    db.vulnerability.findMany({ where: { remediatedAt: { gte: start } }, select: { remediatedAt: true, slaDueAt: true } }),
+    db.remediationTask.findMany({ where: { status: { in: ["OPEN", "IN_PROGRESS"] }, dueDate: { lt: now } }, orderBy: { dueDate: "asc" }, include: { assignee: { select: { name: true } }, finding: { select: { code: true } } } }),
+    db.riskAcceptance.findMany({ where: { status: { in: PENDING_ACCEPTANCE } }, orderBy: { createdAt: "asc" }, include: { risk: { select: { code: true, title: true } }, finding: { select: { code: true, title: true } } } }),
+    db.auditFinding.count({ where: { status: { not: "CLOSED" }, dueDate: { lt: now } } }),
+  ]);
+  const k = (key: string) => kpis.find((x) => x.key === key)!;
+  const coverage = k("control_coverage"), compliance = k("compliance"), maturity = k("maturity"), riskRating = k("risk_rating"), overdueVulns = k("overdue_vulns");
+
+  // Overall security posture: an internal 0–100 index, not an external rating.
+  const parts = [
+    { label: "Control coverage (verified)", value: coverage.value, previous: coverage.previous, href: coverage.href },
+    { label: "Regulatory compliance", value: compliance.value, previous: compliance.previous, href: compliance.href },
+    { label: "Security maturity (÷5 ×100)", value: (maturity.value / 5) * 100, previous: maturity.previous === null ? null : (maturity.previous / 5) * 100, href: maturity.href },
+  ];
+  const posture = {
+    value: parts.reduce((s, p) => s + p.value, 0) / parts.length,
+    previous: parts.every((p) => p.previous !== null) ? parts.reduce((s, p) => s + p.previous!, 0) / parts.length : null,
+    parts,
+    doc: { calc: "Mean of three measures on a 0–100 scale: verified control coverage %, compliant obligations %, and average maturity ÷ 5 × 100. Previous value uses the same formula on last month's snapshots.", source: "Coverage matrix, regulatory obligations, maturity assessments", scope: "Whole bank, all business services (N/A coverage cells excluded)", asOf } satisfies ScoreDoc,
+  };
+
+  const openAt = (d: Date) => (v: { status: string; detectedAt: Date; remediatedAt: Date | null }) => v.detectedAt <= d && (!v.remediatedAt || v.remediatedAt > d) && v.status !== "RISK_EXCEPTION";
+  const critNow = critVulns.filter((v) => ["OPEN", "IN_PROGRESS", "REOPENED"].includes(v.status)).length;
+  const critPrev = critVulns.filter(openAt(t30)).length;
+
+  const ACTIVE = ["OPEN", "CONTAINED"];
+  const active = incidents.filter((i) => ACTIVE.includes(i.status));
+  const activePrev = incidents.filter((i) => i.detectedAt <= t30 && (!i.resolvedAt || i.resolvedAt > t30)).length;
+
+  const kpiCards = [
+    { key: "posture", label: "Overall security posture", value: posture.value, display: `${posture.value.toFixed(1)}`, unit: "/ 100", previous: posture.previous, betterWhen: "higher" as const, href: "/executive/maturity", icon: "ShieldCheck", doc: posture.doc },
+    { key: "critical_vulns", label: "Critical open vulnerabilities", value: critNow, display: String(critNow), unit: "open", previous: critPrev, betterWhen: "lower" as const, href: "/operations/vulnerabilities?severity=CRITICAL", icon: "Bug",
+      doc: { calc: "Count of CRITICAL vulnerabilities with status OPEN, IN_PROGRESS or REOPENED. Previous = critical vulnerabilities detected and not yet remediated 30 days ago (from detection and remediation dates).", source: "Vulnerability records", scope: "All assets and remediating teams", asOf } },
+    { key: "active_incidents", label: "Active security incidents", value: active.length, display: String(active.length), unit: `${active.filter((i) => i.severity === "SEV1").length} SEV1`, previous: activePrev, betterWhen: "lower" as const, href: "/operations/incidents", icon: "Siren",
+      doc: { calc: "Count of incidents with status OPEN or CONTAINED. Previous = incidents detected and not yet resolved 30 days ago.", source: "Incident records", scope: "All business services", asOf } },
+    { key: "compliance", label: "Regulatory compliance rate", value: compliance.value, display: `${compliance.value.toFixed(1)}%`, unit: compliance.unit, previous: compliance.previous, betterWhen: "higher" as const, href: compliance.href, icon: "Scale",
+      doc: { calc: "Compliant obligations ÷ all regulatory obligations × 100. Previous value from last month's snapshot.", source: "Regulatory obligations (BSP MORB, RA 10173 and others in the register)", scope: "All obligations in the register", asOf } },
+  ];
+
+  // Risk exposure by residual band (≥20 critical, ≥12 high, ≥6 medium, else low).
+  const band = (s: number) => (s >= 20 ? "CRITICAL" : s >= 12 ? "HIGH" : s >= 6 ? "MEDIUM" : "LOW");
+  const exposure = {
+    bands: ["CRITICAL", "HIGH", "MEDIUM", "LOW"].map((b) => ({ band: b, count: risks.filter((r) => band(r.residualScore) === b).length, href: `/governance/risk-register` })),
+    total: risks.length,
+    aboveTarget: risks.filter((r) => r.residualScore > r.targetScore).length,
+    rating: riskRating,
+    doc: { calc: "Open risks grouped by residual score (likelihood × impact): ≥20 critical, ≥12 high, ≥6 medium, otherwise low. Above target = residual score greater than the risk's target score.", source: "Risk register", scope: "Open and monitored risks", asOf } satisfies ScoreDoc,
+  };
+
+  const maturityGauge = { value: maturity.value, previous: maturity.previous, target: maturity.target, href: maturity.href,
+    doc: { calc: "Average of the latest bank-wide maturity score per domain on the internal 0–5 scale; domains with insufficient evidence are excluded.", source: "Maturity assessments", scope: "Bank-wide domain assessments", asOf } satisfies ScoreDoc };
+
+  // Incidents by severity, last 12 months.
+  const recent12 = incidents.filter((i) => i.detectedAt >= start);
+  const incidentsBySeverity = ["SEV1", "SEV2", "SEV3", "SEV4"].map((s) => ({
+    severity: s, sev: SEV_INCIDENT[s], active: recent12.filter((i) => i.severity === s && ACTIVE.includes(i.status)).length,
+    resolved: recent12.filter((i) => i.severity === s && !ACTIVE.includes(i.status)).length, href: `/operations/incidents?severity=${s}`,
+  }));
+
+  // SLA compliance trend: % of vulnerabilities remediated within SLA, by month of remediation.
+  const months: string[] = [];
+  for (let i = 11; i >= 0; i--) months.push(monthKey(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1))));
+  const slaTrend = months.map((m) => {
+    const vs = closedVulns.filter((v) => monthKey(v.remediatedAt!) === m);
+    return { month: m, withinSla: vs.length ? Math.round((vs.filter((v) => v.remediatedAt! <= v.slaDueAt).length / vs.length) * 100) : null, remediated: vs.length };
+  });
+
+  const overdue = {
+    tasks: tasks.slice(0, 6).map((t) => ({ code: t.code, title: t.title, due: t.dueDate.toISOString().slice(0, 10), daysLate: Math.floor((now.getTime() - t.dueDate.getTime()) / DAY), owner: t.assignee?.name ?? null, source: t.sourceType, href: t.finding ? `/management/gap-analysis/${t.finding.code}` : "/management/team" })),
+    taskCount: tasks.length, vulns: overdueVulns.value, vulnHref: overdueVulns.href, audit: overdueAudit,
+  };
+  const pending = acceptances.map((a) => ({ code: a.code, status: a.status, subject: a.risk ? `${a.risk.code} ${a.risk.title}` : a.finding ? `${a.finding.code} ${a.finding.title}` : "—", expires: a.expiresAt.toISOString().slice(0, 10), href: `/governance/risk-acceptance/${a.code}` }));
+  const events = incidents.slice(0, 7).map((i) => ({ code: i.code, title: i.title, severity: SEV_INCIDENT[i.severity] ?? i.severity, sev: i.severity, status: i.status, at: i.detectedAt.toISOString(), service: i.businessService?.name ?? null, bsp: i.reportableToBsp, href: `/operations/incidents?severity=${i.severity}` }));
+
+  return { asOf, kpiCards, posture, exposure, maturityGauge, incidentsBySeverity, slaTrend, overdue, pending, events };
+}

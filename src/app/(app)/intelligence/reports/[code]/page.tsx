@@ -27,7 +27,7 @@ export default async function ReportPage({ params }: PageProps<"/intelligence/re
           {r.status === "IN_REVIEW" && can(user, "report:approve") && <ActionForm action={reportTransition} submit="Approve for distribution"><input type="hidden" name="code" value={code} /><input type="hidden" name="to" value="APPROVED" /></ActionForm>}
           {r.status !== "DRAFT" && (can(user, "report:approve") || r.createdById === user.id) && <ActionForm action={reportTransition} submit="Return to draft"><input type="hidden" name="code" value={code} /><input type="hidden" name="to" value="DRAFT" /></ActionForm>}
         </div>
-        <p className="mt-1 text-[11px] text-muted">{c.method}</p>
+        <p className="mt-1 text-[12px] text-muted">{c.method}</p>
       </Card>
       {c.sections.map((s, i) => (
         <Card key={i} title={s.title}>
@@ -36,12 +36,12 @@ export default async function ReportPage({ params }: PageProps<"/intelligence/re
               <input type="hidden" name="code" value={code} /><input type="hidden" name="index" value={i} />
               <textarea name="body" defaultValue={s.body} rows={Math.min(14, Math.max(3, s.body.split("\n").length + 1))} className={`${input} font-[inherit]`} aria-label={`Edit ${s.title}`} />
             </ActionForm>
-          ) : <p className="whitespace-pre-line text-[12.5px]">{s.body}</p>}
+          ) : <p className="whitespace-pre-line text-[13.5px]">{s.body}</p>}
         </Card>
       ))}
       {c.tables.map((t) => (
         <Card key={t.title} title={t.title}>
-          <div className="overflow-x-auto"><table className="w-full text-[12px]"><thead className="text-[10.5px] uppercase text-muted"><tr>{t.columns.map((h) => <th key={h} className="py-1 text-left font-medium">{h}</th>)}</tr></thead>
+          <div className="overflow-x-auto"><table className="w-full text-[13px]"><thead className="text-[11.5px] uppercase text-muted"><tr>{t.columns.map((h) => <th key={h} className="py-1 text-left font-medium">{h}</th>)}</tr></thead>
             <tbody>{t.rows.map((row, j) => <tr key={j} className="border-t">{row.map((v, k) => <td key={k} className="py-0.5 pr-2">{String(v)}</td>)}</tr>)}</tbody></table></div>
         </Card>
       ))}
