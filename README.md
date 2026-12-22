@@ -153,6 +153,7 @@ Keys are read only on the server; nothing is sent to the browser. For better ret
 - [docs/evaluation/guardrails.md](docs/evaluation/guardrails.md): screenshots of the guardrails (unsafe request, prompt injection, escalation, off-topic)
 - [docs/evaluation/memory.md](docs/evaluation/memory.md): memory scope, retention and reset rules, with a multi-turn demonstration
 - [docs/evaluation/caching.md](docs/evaluation/caching.md): response cache, invalidation policy and measured latency and cost
+- [docs/evaluation/platform-evidence.md](docs/evaluation/platform-evidence.md): screenshots of the Vercel deployment, the Supabase database and Langfuse traces and scores
 - [docs/evaluation/tracing.md](docs/evaluation/tracing.md): Langfuse tracing of agent and evaluation runs
 - [docs/submission-checklist.md](docs/submission-checklist.md): every Week 24 requirement mapped to its evidence
 - [docs/screenshots/](docs/screenshots/): backup screenshots of the app, memory, caching, agent runs, a trace and the activity log; sample logs in [docs/evaluation/logs/](docs/evaluation/logs/)

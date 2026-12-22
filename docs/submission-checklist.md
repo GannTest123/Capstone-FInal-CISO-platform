@@ -24,8 +24,8 @@ Each item of the course's Week 24 final quality checklist, with where the eviden
 | Stays live during grading | Free tiers; a daily Vercel cron calls `/api/health`, which keeps the Supabase database active (`vercel.json`) |
 | Secrets in environment variables | `.env.example` (names only); Vercel environment variables; keys read on the server only |
 | Keys and passwords not exposed | No secrets in the repository or its history; logs mask PII ([03-security.md](03-security.md)) |
-| Logging, latency, error handling | Every run stored with status, latency, tokens, cost and error ([logs/agent-executions-sample.csv](evaluation/logs/agent-executions-sample.csv)); Langfuse traces ([evaluation/tracing.md](evaluation/tracing.md)); audit log ([screenshot](screenshots/logs/03-activity-log.png)) |
-| Backup screenshots and logs | [screenshots/](screenshots/), [evaluation/logs/](evaluation/logs/) |
+| Logging, latency, error handling | Every run stored with status, latency, tokens, cost and error ([logs/agent-executions-sample.csv](evaluation/logs/agent-executions-sample.csv)); Langfuse traces and scores ([evaluation/tracing.md](evaluation/tracing.md), [platform evidence](evaluation/platform-evidence.md)); audit log ([screenshot](screenshots/logs/03-activity-log.png)) |
+| Backup screenshots and logs | [screenshots/](screenshots/), [evaluation/logs/](evaluation/logs/); Vercel, Supabase and Langfuse dashboards: [evaluation/platform-evidence.md](evaluation/platform-evidence.md) |
 
 ## Evaluation and iteration
 

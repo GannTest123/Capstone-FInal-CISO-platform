@@ -13,6 +13,7 @@ Week 23 brief requirements and where each is met:
 | Eval tracing (course spec: Langfuse or LangSmith) | [tracing.md](tracing.md): every agent run and evaluation run is traced in Langfuse, with the evaluation scores attached to each trace | Met |
 | Guardrail evidence | [guardrails.md](guardrails.md): screenshots of unsafe, injection, escalation and off-topic handling | Met |
 | Caching (rubric "Guardrails & Caching", bonus) | [caching.md](caching.md): response cache, invalidation policy, miss 16.5 s vs hit 5 ms on the real model, cache-hit screenshot and log | Met |
+| Hosting and tracing evidence | [platform-evidence.md](platform-evidence.md): Vercel deployment, Supabase database (Healthy, Frankfurt, live tables, schema) and Langfuse scores and trace | Met |
 | Memory and context (rubric) | [memory.md](memory.md): scope, retention and reset rules; the same follow-up answered with memory and abstained without it | Met |
 
 ## 0. Real model: baseline vs four rounds of fixes (main evidence)
