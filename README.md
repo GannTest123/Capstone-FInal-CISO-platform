@@ -4,6 +4,54 @@ A cybersecurity operations platform for a **fictional** Philippine bank, built f
 
 > **All data is synthetic.** Every person, system, vendor, finding and amount is invented and labelled SYNTHETIC in the UI and in exports. No production systems are connected.
 
+## The problem and the user
+
+**User:** the Chief Information Security Officer (CISO) of a Philippine bank, and the Deputy CISO, GRC officer and data protection officer who prepare BSP examinations and board reports.
+
+**Workflow and pain:** to answer a regulatory question ("What must we report to the BSP after a vendor's cyber incident, and by when?") the team reads hundreds of pages of the 2023 BSP Manual of Regulations for Banks (MORB) and the Data Privacy Act (RA 10173), then matches them against the bank's risks, findings, vendors and evidence. It takes hours per question, and a wrong citation in front of an examiner is costly.
+
+**Outcome:** answers in seconds that cite the exact section or record, mark unsupported claims as UNKNOWN, list missing evidence, and leave every decision with a person. A general chatbot cannot do this: it has no access to the bank's records, does not limit itself to the regulations, and does not check its own citations.
+
+## The solution
+
+A security operations web app with an **AI Deputy CISO** built in:
+
+- The **Deputy CISO** (orchestrator) plans the answer and delegates to specialist reviewers: **GRC**, **Data Privacy** and **Third-Party** risk (plus 15 other specialist definitions).
+- The agents use **20 read-only tools**: regulation search and section lookup over the public MORB and RA 10173 texts, queries over the bank's risk register, findings, vendors, compliance, incidents and budget, risk scoring and ALE/ROSI maths.
+- An **Audit Challenger** checks every citation against what was actually retrieved and downgrades unsupported findings to UNKNOWN.
+- **Guardrails** block prompt injection and unsafe requests, mask personal data, and escalate decisions that need a human (risk acceptance, spending, closing findings).
+- Every run is **traced** (database and Langfuse) with tool calls, tokens, latency and cost.
+
+## Architecture
+
+![Architecture: one request from the CISO through guardrails, the Deputy CISO orchestrator, read-only tools and the Audit Challenger](docs/architecture-diagram.png)
+
+A question passes the input guardrails, then the Deputy CISO runs a tool loop (at most 8 tool calls, one level of delegation). Retrieval is hybrid (vector + Postgres full text, fused by reciprocal rank) and filtered by the user's access rights inside the SQL query. The structured answer goes through the Audit Challenger before it is shown. Details, data model and sequence diagram: [docs/02-architecture.md](docs/02-architecture.md).
+
+## Main features
+
+- **AI Deputy CISO** on its own page and as a floating button on every page; side-by-side comparison of up to 6 agents; saved conversations; an execution trace for every answer.
+- **Executive Overview** with KPIs, posture index, risk exposure, charts and a rule-composed briefing; every number is computed from the database and has an ⓘ note with its calculation, source, scope and timestamp.
+- **Security operations and governance:** risk register (5x5, heatmap, acceptance workflow with separation of duties), vulnerabilities with SLA tracking, incidents, compliance obligations, vendors, audit findings, security tools and coverage, investments with ALE/ROSI, board reports exported to PDF, DOCX, XLSX and PPTX.
+- **Human in the loop:** an agent recommendation becomes a task only when a person approves it; agents cannot write anything.
+- **16 roles** with server-side permission checks, department scoping and document classification.
+
+## Agentic capabilities
+
+| Capability | How it works | Evidence |
+|---|---|---|
+| Planning and delegation | The Deputy CISO splits a question into sub-tasks and delegates them to specialists, then merges duplicate findings | Execution traces ([screenshot](docs/screenshots/logs/02-execution-trace.png)); scenario S05 (must delegate to GRC) in `eval/scenarios.json` |
+| Tool use | 20 read-only tools with per-agent allow-lists; every number comes from a tool | Tool-selection scenarios S01–S11 in `eval/scenarios.json`; [docs/02-architecture.md](docs/02-architecture.md) |
+| Retrieval (RAG) | Hybrid search over 607 passages of MORB and RA 10173, cited by section | [docs/evaluation/README.md](docs/evaluation/README.md), [ragas.md](docs/evaluation/ragas.md) |
+| Self-check | Audit Challenger removes citations that were never retrieved | [failure-case-2.md](docs/evaluation/failure-case-2.md) |
+| Clarify, refuse, escalate | Structured `action` field: ANSWER, CLARIFY, ESCALATE, REFUSE | Scenarios S12, S13, S16–S18, S21; [guardrails.md](docs/evaluation/guardrails.md) |
+| Memory | Short-term memory of the current conversation (latest 12 messages), reset with "New conversation" | [memory.md](docs/evaluation/memory.md) |
+| Caching | First-turn answers cached per access scope; invalidated by age (24 h) or any data change | [caching.md](docs/evaluation/caching.md) |
+
+## Tech stack
+
+Next.js 16 (App Router, server actions) and React 19 · TypeScript · Tailwind CSS 4 · Prisma 7 · PostgreSQL 16 with pgvector (Supabase when hosted) · gpt-4o-mini through the course's OpenAI-compatible gateway (Claude and a deterministic mock provider are also supported) · Langfuse (OpenTelemetry) for tracing · Recharts and React Flow · Vitest · Vercel for hosting · Docker for local runs.
+
 ## Live demo
 
 **https://ciso-command-center.vercel.app**
@@ -88,6 +136,7 @@ Keys are read only on the server; nothing is sent to the browser. For better ret
 | `npm run eval -- agents --label x` | 21 agent scenarios |
 | `npm run eval -- prompts --provider openai` | Prompt variant A/B/C comparison (needs a real model; `anthropic` also works) |
 | `npm run ask -- "question"` | Ask the Deputy CISO from the terminal |
+| `npx tsx scripts/cache-check.ts` | Measure the response cache (miss vs hit latency, invalidation) against a local database; see `docs/evaluation/caching.md` |
 | `npx tsx scripts/langfuse-check.ts` | Check the Langfuse tracing connection (evaluation runs are traced when `LANGFUSE_*` keys are set; see `docs/evaluation/tracing.md`) |
 | `npm run jobs [expire\|snapshot\|sync\|all]` | Background jobs: expire risk acceptances, monthly KPI snapshot, mock integration sync |
 
@@ -102,6 +151,31 @@ Keys are read only on the server; nothing is sent to the browser. For better ret
 - [docs/evaluation/README.md](docs/evaluation/README.md): capstone evidence (before/after, debugged failure, prompt comparison)
 - [docs/evaluation/ragas.md](docs/evaluation/ragas.md): RAGAS evaluation of the RAG answers, compared with the project's own judge, and run-to-run variance
 - [docs/evaluation/guardrails.md](docs/evaluation/guardrails.md): screenshots of the guardrails (unsafe request, prompt injection, escalation, off-topic)
+- [docs/evaluation/memory.md](docs/evaluation/memory.md): memory scope, retention and reset rules, with a multi-turn demonstration
+- [docs/evaluation/caching.md](docs/evaluation/caching.md): response cache, invalidation policy and measured latency and cost
+- [docs/evaluation/tracing.md](docs/evaluation/tracing.md): Langfuse tracing of agent and evaluation runs
+- [docs/submission-checklist.md](docs/submission-checklist.md): every Week 24 requirement mapped to its evidence
+- [docs/screenshots/](docs/screenshots/): backup screenshots of the app, memory, caching, agent runs, a trace and the activity log; sample logs in [docs/evaluation/logs/](docs/evaluation/logs/)
+
+## Known limitations
+
+- **Targets not met:** faithfulness 85.6% (target 90%), context precision 55.5% (target 60%) and citation accuracy 72.1% (target 85%), means of 3 runs. Single runs vary by about 10 points.
+- **Agent scenarios:** 18.3 of 21 on average; S14 (tool-failure wording) fails in every run.
+- **The Audit Challenger checks provenance, not relevance:** it confirms a citation was retrieved, not that it is the right section.
+- **Retrieval uses hash embeddings** (lexical) in the hosted build; multi-section questions can under-retrieve.
+- **One model:** the course key allows only gpt-4o-mini, so results are not tested on other models.
+- **Memory and caching:** memory covers the current conversation only; the cache helps only repeated first-turn questions.
+- **Synthetic data only:** the bank, people, vendors and figures are invented; integrations are mock adapters; no SSO.
+- **Security gaps** listed in [docs/03-security.md](docs/03-security.md) (CSP `unsafe-inline`, audit log not tamper-evident, no upload malware scan).
+- **Unsupported use:** legal advice, frameworks outside MORB and RA 10173 (the assistant says "not in my sources"), and any action without a human decision.
+
+## Next steps
+
+1. Raise faithfulness and citation accuracy: a relevance check in the Audit Challenger and section-aware reranking.
+2. Use real embeddings (bge or a hosted model) and re-measure context precision.
+3. Fix S14 (tool-failure wording) and S05 (fetch sections cited in bank records).
+4. Add evaluation scenarios for multi-turn memory.
+5. Production hardening: SSO (OIDC), tamper-evident audit log, live integrations behind approval.
 
 ## Content and licensing
 

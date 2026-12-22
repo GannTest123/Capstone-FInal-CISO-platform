@@ -12,6 +12,8 @@ Week 23 brief requirements and where each is met:
 | Standard evaluation framework (course spec: RAGAS or DeepEval) | [ragas.md](ragas.md): RAGAS 0.4.4 on runs v5-B to v10-B (final, mean of 3 runs: faithfulness 87.5%, answer relevancy 78.5%, context precision 72.9%, context recall 87.8%), side by side with the project's own judge | Met |
 | Eval tracing (course spec: Langfuse or LangSmith) | [tracing.md](tracing.md): every agent run and evaluation run is traced in Langfuse, with the evaluation scores attached to each trace | Met |
 | Guardrail evidence | [guardrails.md](guardrails.md): screenshots of unsafe, injection, escalation and off-topic handling | Met |
+| Caching (rubric "Guardrails & Caching", bonus) | [caching.md](caching.md): response cache, invalidation policy, miss 16.5 s vs hit 5 ms on the real model, cache-hit screenshot and log | Met |
+| Memory and context (rubric) | [memory.md](memory.md): scope, retention and reset rules; the same follow-up answered with memory and abstained without it | Met |
 
 ## 0. Real model: baseline vs four rounds of fixes (main evidence)
 

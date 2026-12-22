@@ -4,11 +4,13 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/server/db";
 import { requireUser, audit } from "@/server/guard";
 import { rateLimit } from "@/server/ratelimit";
-import { runAgent } from "@/server/ai/orchestrator";
+import { runAgent, DEFAULT_VARIANT } from "@/server/ai/orchestrator";
+import { cacheKey, getCached, putCached } from "@/server/ai/cache";
 import { getProvider } from "@/server/ai/providers";
 import { AGENTS } from "@/lib/agents";
 import { maskPii } from "@/server/ai/guardrails";
 
+const MEMORY_MESSAGES = 12;
 const Ask = z.object({ question: z.string().trim().min(2).max(4000), agents: z.array(z.string()).min(1).max(6), conversationId: z.string().max(40).optional() });
 
 export async function askAgents(_p: unknown, form: FormData): Promise<{ ok?: boolean; error?: string; conversationId?: string }> {
@@ -29,7 +31,8 @@ export async function askAgents(_p: unknown, form: FormData): Promise<{ ok?: boo
   // Stored text is PII-masked; the agent itself also masks input at the guardrail layer.
   await prisma.aiMessage.create({ data: { conversationId: conv.id, role: "user", content: maskPii(p.data.question).masked } });
 
-  const prior = await prisma.aiMessage.findMany({ where: { conversationId: conv.id }, orderBy: { createdAt: "asc" }, take: 12 });
+  // Short-term memory: the latest 12 messages of this conversation only (the new question included), each cut to 1,500 characters.
+  const prior = (await prisma.aiMessage.findMany({ where: { conversationId: conv.id }, orderBy: { createdAt: "desc" }, take: MEMORY_MESSAGES })).reverse();
   // Merge consecutive same-role turns (multi-agent replies) so roles alternate.
   const history: { role: "user" | "assistant"; content: string }[] = [];
   for (const m of prior.slice(0, -1)) {
@@ -39,16 +42,31 @@ export async function askAgents(_p: unknown, form: FormData): Promise<{ ok?: boo
   }
   if (history[0]?.role === "assistant") history.shift();
 
+  const provider = getProvider();
+  const cacheHits: string[] = [];
   for (const key of p.data.agents) {
     try {
-      const r = await runAgent({ db: prisma, user, agentKey: key, question: p.data.question, conversationId: conv.id, history });
-      await prisma.aiMessage.create({ data: { conversationId: conv.id, role: "assistant", content: r.output.answer, executionId: r.executionId, payload: { agentKey: key, output: r.output, challenger: r.challenger, toolsCalled: r.toolsCalled, status: r.status, latencyMs: r.latencyMs, costUsd: r.costUsd } as object } });
+      // Response cache: first-turn questions only (follow-ups depend on the conversation). See src/server/ai/cache.ts.
+      const t0 = Date.now();
+      const ck = history.length === 0 ? await cacheKey(prisma, { agentKey: key, question: p.data.question, user, provider: provider.name, model: provider.model, variant: DEFAULT_VARIANT }) : null;
+      const hit = ck ? await getCached(prisma, ck) : null;
+      if (hit) {
+        const ms = Date.now() - t0;
+        cacheHits.push(key);
+        console.info(JSON.stringify({ event: "ai.cache_hit", agent: key, latencyMs: ms, originalLatencyMs: hit.payload.latencyMs ?? null, originalCostUsd: hit.payload.costUsd ?? null, hits: hit.hits, sourceExecutionId: hit.executionId }));
+        await prisma.aiMessage.create({ data: { conversationId: conv.id, role: "assistant", content: hit.content, executionId: hit.executionId, payload: { ...hit.payload, cached: true, cachedAt: hit.createdAt.toISOString(), originalLatencyMs: hit.payload.latencyMs ?? null, latencyMs: ms, costUsd: 0 } as object } });
+        continue;
+      }
+      const r = await runAgent({ db: prisma, user, agentKey: key, question: p.data.question, conversationId: conv.id, history, provider });
+      const payload = { agentKey: key, output: r.output, challenger: r.challenger, toolsCalled: r.toolsCalled, status: r.status, latencyMs: r.latencyMs, costUsd: r.costUsd };
+      await prisma.aiMessage.create({ data: { conversationId: conv.id, role: "assistant", content: r.output.answer, executionId: r.executionId, payload: payload as object } });
+      if (ck && r.status === "SUCCEEDED") await putCached(prisma, ck, key, r.output.answer, payload, r.executionId);
     } catch (e) {
       await prisma.aiMessage.create({ data: { conversationId: conv.id, role: "assistant", content: `The ${key} agent failed: ${(e as Error).message.slice(0, 300)}`, payload: { agentKey: key, error: true } } });
     }
   }
   await prisma.aiConversation.update({ where: { id: conv.id }, data: { updatedAt: new Date() } });
-  await audit(user.id, "agent.ask", "AiConversation", conv.id, { agents: p.data.agents });
+  await audit(user.id, "agent.ask", "AiConversation", conv.id, { agents: p.data.agents, cacheHits });
   return { ok: true, conversationId: conv.id };
 }
 

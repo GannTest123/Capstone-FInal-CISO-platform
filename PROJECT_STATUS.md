@@ -48,6 +48,8 @@ Phase 1 is functionally complete. All 45 navigation pages work against a seeded 
 | Semantic embeddings (`EMBEDDING_PROVIDER=local`) and re-run retrieval eval | Run on Gann's machine (Hugging Face blocked in build container) |
 | Enterprise SSO, live integrations, Redis queue, AWS deployment | Phase 5 |
 
+2026-12-22 (Week 24 review): added a response cache (`docs/evaluation/caching.md`), documented memory and fixed the history window to keep the latest 12 messages (`docs/evaluation/memory.md`), README sections required by the Week 24 brief, backup screenshots and logs.
+
 ## Known issues and limitations
 
 1. **Run-to-run variance** on the real model: the final result is a mean of 3 runs, earlier versions are single runs; a repeat run on identical code (v5-B vs v4-B) moved scores by up to 13 points, so differences under about 10 points are noise (`docs/evaluation/ragas.md`). The mock-provider sections measure the harness only.
@@ -61,6 +63,6 @@ Phase 1 is functionally complete. All 45 navigation pages work against a seeded 
 
 ## Next steps
 
-1. Gann sends the demo login to the graders privately.
+1. Gann sends the demo login to the graders with the submission (Week 24: Canvas upload, see `docs/submission-checklist.md`).
 2. Optional: fix S05 (let the orchestrator fetch sections that bank records cite) and S14 (tool-failure wording), re-run.
 3. Demo video last.

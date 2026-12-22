@@ -929,3 +929,18 @@ model SystemSetting {
   value     Json
   updatedAt DateTime @updatedAt
 }
+
+/// Response cache for first-turn AI Deputy CISO questions (see docs/evaluation/caching.md).
+model AiResponseCache {
+  key         String    @id // sha256 of agent, normalised masked question, access scope, provider, model, prompt variant, corpus size
+  agentKey    String
+  content     String
+  payload     Json
+  executionId String? // run that produced the answer; its trace stays the evidence
+  createdAt   DateTime  @default(now())
+  expiresAt   DateTime
+  hits        Int       @default(0)
+  lastHitAt   DateTime?
+
+  @@index([expiresAt])
+}

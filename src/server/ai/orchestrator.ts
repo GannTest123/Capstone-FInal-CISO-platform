@@ -13,6 +13,9 @@ import { toolDefsFor, runTool, DELEGATE_TOOL, type ToolContext } from "./tools";
 import { coreQuestion, type RetrievalMode } from "../rag/retrieve";
 import { RunTracer, tracingEnabled } from "./tracing";
 
+/** Prompt variant used by the app: B, chosen on real-model evidence (docs/evaluation/prompt-comparison.md). */
+export const DEFAULT_VARIANT: PromptVariant = "B";
+
 export const MAX_TOOL_CALLS = 8;
 const MAX_ITERATIONS = 5;
 
@@ -53,7 +56,7 @@ export async function runAgent(opts: RunOptions): Promise<RunResult> {
   const def = AGENTS.find((a) => a.key === opts.agentKey);
   if (!def) throw new Error(`Unknown agent ${opts.agentKey}`);
   const provider = opts.provider ?? getProvider();
-  const variant = opts.variant ?? "B"; // B chosen on real-model evidence (docs/evaluation/prompt-comparison.md)
+  const variant = opts.variant ?? DEFAULT_VARIANT;
   const persist = opts.persist !== false;
   const t0 = Date.now();
   const trace: TraceEvent[] = [];

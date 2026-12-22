@@ -26,13 +26,17 @@ export function AgentFab() {
   const [q, setQ] = useState("");
   const [state, action, pending] = useActionState(askAgents, undefined);
   const [loading, startLoad] = useTransition();
-  const endRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   // Restore the panel's conversation after a reload.
   useEffect(() => {
     const id = sessionStorage.getItem(KEY);
     if (id) startLoad(async () => { const c = await loadConversation(id); if (c) setConv(c); else sessionStorage.removeItem(KEY); });
   }, []);
+
+  // Close the panel when a link inside it (trace, citation, full page) navigates elsewhere.
+  const [lastPath, setLastPath] = useState(path);
+  if (path !== lastPath) { setLastPath(path); setOpen(false); }
 
   // After each answer, load the updated conversation.
   const [seen, setSeen] = useState(state);
@@ -52,7 +56,8 @@ export function AgentFab() {
     return () => window.removeEventListener(ASK_AGENT_EVENT, onAsk);
   }, []);
 
-  useEffect(() => { if (open) endRef.current?.scrollIntoView({ block: "end" }); }, [open, conv, pending]);
+  // Keep the newest message in view without scrolling the page behind the panel.
+  useEffect(() => { const el = scrollRef.current; if (open && el) el.scrollTop = el.scrollHeight; }, [open, conv, pending]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
@@ -79,7 +84,7 @@ export function AgentFab() {
             <Link href={conv ? `${FULL_PAGE}?c=${conv.id}` : FULL_PAGE} onClick={() => setOpen(false)} className="rounded p-1 text-muted hover:bg-panel-2 hover:text-fg" title="Open full page"><Maximize2 className="h-3.5 w-3.5" /></Link>
             <button type="button" onClick={() => setOpen(false)} className="rounded p-1 text-muted hover:bg-panel-2 hover:text-fg" title="Close" aria-label="Close"><X className="h-4 w-4" /></button>
           </header>
-          <div className="min-h-0 flex-1 overflow-y-auto p-3">
+          <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
             {conv ? <Conversation messages={conv.messages} /> : (
               <div className="space-y-2">
                 <p className="text-[13px] text-muted">{loading ? "Loading conversation…" : "Ask the Deputy CISO about risks, gaps, regulations or investments. It delegates to the GRC, Data Privacy and Third-Party reviewers and the Audit Challenger checks every citation."}</p>
@@ -87,7 +92,6 @@ export function AgentFab() {
               </div>
             )}
             {pending && <p className="mt-2 text-[13px] text-ai">The Deputy CISO is working: retrieving evidence and calling read-only tools…</p>}
-            <div ref={endRef} />
           </div>
           <form action={action} className="space-y-1 border-t p-2">
             {conv && <input type="hidden" name="conversationId" value={conv.id} />}

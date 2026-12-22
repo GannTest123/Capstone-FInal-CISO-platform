@@ -6,12 +6,17 @@ import type { AgentOutput, ChallengerReport } from "@/server/ai/orchestrator";
 import { AGENTS } from "@/lib/agents";
 
 interface Msg { id: string; role: string; content: string; payload: unknown; executionId: string | null; createdAt: Date }
-type Payload = { agentKey: string; output?: AgentOutput; challenger?: ChallengerReport; toolsCalled?: string[]; status?: string; latencyMs?: number; costUsd?: number; error?: boolean };
+type Payload = { agentKey: string; output?: AgentOutput; challenger?: ChallengerReport; toolsCalled?: string[]; status?: string; latencyMs?: number; costUsd?: number; error?: boolean; cached?: boolean; cachedAt?: string; originalLatencyMs?: number | null };
 
 function Cite({ c }: { c: { kind: string; ref: string } }) {
   const href = refHref(c.ref);
   const cls = c.kind === "regulation" ? "bg-ai/10 text-ai" : "bg-panel-2 text-accent";
   return href ? <Link href={href} className={`mr-1 inline-block rounded px-1 font-mono text-[11.5px] hover:underline ${cls}`}>{c.ref}</Link> : <span className={`mr-1 inline-block rounded px-1 font-mono text-[11.5px] ${cls}`}>{c.ref}</span>;
+}
+
+/** Shows model text with **bold** spans rendered instead of literal asterisks. React escapes the text, so no HTML is injected. */
+function RichText({ text }: { text: string }) {
+  return <>{text.split(/(\*\*[^*\n]+\*\*)/g).map((part, i) => (/^\*\*[^*\n]+\*\*$/.test(part) ? <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong> : part))}</>;
 }
 
 function Answer({ m }: { m: Msg }) {
@@ -24,10 +29,11 @@ function Answer({ m }: { m: Msg }) {
         <Bot className="h-3.5 w-3.5 text-ai" /><span className="font-semibold text-fg">{agent?.name ?? p.agentKey}</span>
         {o && <Badge value={o.label} />}{o && o.action !== "ANSWER" && <Badge value={o.action} />}{p.status && <Badge value={p.status} />}
         {p.toolsCalled && <span>tools: {p.toolsCalled.join(", ") || "none"}</span>}
-        {p.latencyMs !== undefined && <span>{p.latencyMs} ms</span>}{p.costUsd !== undefined && <span>${p.costUsd.toFixed(4)}</span>}
+        {p.cached && <span title={`Served from the response cache. Original run: ${p.originalLatencyMs ?? "?"} ms, cached ${p.cachedAt ? new Date(p.cachedAt).toISOString().slice(0, 16).replace("T", " ") + " UTC" : ""}`} className="rounded-full bg-info/15 px-2 py-0.5 text-[11px] font-semibold text-info">CACHED</span>}
+        {p.latencyMs !== undefined && <span>{p.latencyMs} ms{p.cached && p.originalLatencyMs ? ` (was ${p.originalLatencyMs} ms)` : ""}</span>}{p.costUsd !== undefined && <span>${p.costUsd.toFixed(4)}</span>}
         {m.executionId && <Link className="text-accent" href={`/intelligence/agents/executions/${m.executionId}`}>trace</Link>}
       </div>
-      <p className="whitespace-pre-line text-[13.5px] leading-relaxed">{m.content}</p>
+      <p className="whitespace-pre-line text-[13.5px] leading-relaxed"><RichText text={m.content} /></p>
       {o && o.findings.length > 0 && (
         <ul className="mt-2 space-y-1.5">
           {o.findings.map((f, i) => (
